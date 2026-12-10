@@ -86,6 +86,21 @@ fs.writeFileSync(envFile,
   String(opts.env && opts.env !== true ? opts.env : '').split(',').filter((e) => e.includes('='))
     .map((e) => keep(e.slice(0, e.indexOf('=')), e.slice(e.indexOf('=') + 1))).join(''));
 
+// Under sandbox-exec, Chrome's own sandbox cannot start: Playwright turns it off by default, Puppeteer (grok test)
+// does not, so grok test gets a Chrome launched with --no-sandbox
+if (process.platform === 'darwin' && !opts['no-sandbox']) {
+  const wrapper = path.join(home, 'bin', 'chrome-for-puppeteer');
+  fs.mkdirSync(path.dirname(wrapper), {recursive: true});
+  const chrome = 'chromium-*/chrome-mac*/"Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"';
+  fs.writeFileSync(wrapper, `#!/bin/bash
+for c in "$HOME"/Library/Caches/ms-playwright/${chrome} "$REAL_HOME"/Library/Caches/ms-playwright/${chrome}; do
+  [ -x "$c" ] && exec "$c" --no-sandbox "$@"
+done
+echo "no Chromium found: run npx playwright install chromium" >&2; exit 1
+`, {mode: 0o755});
+  fs.appendFileSync(envFile, `export REAL_HOME=${JSON.stringify(realHome)}\nexport PUPPETEER_EXECUTABLE_PATH=${JSON.stringify(wrapper)}\n`);
+}
+
 // --- a fresh clone of the harness, as an outside developer gets it (the trial's own folder removed)
 const harnessDir = path.join(workDir, 'plugin-developer-harness');
 if (!fs.existsSync(harnessDir)) {
