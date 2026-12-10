@@ -111,6 +111,8 @@ A viewer of cards (Datagrid is one) is judged by how well it uses the space:
 - **Messages are one compact line in the part they concern** ("Empty sequence", "Unknown monomer X"), not a grey
   box the height of the card.
 - **Properties for the limits:** maximum cards, card width and height (or "fit"), and each part's options.
+- **Curves lose parts when small:** axes from 100×55 px, axis titles from 180×140 ([../domains/curves.md](../domains/curves.md)).
+  When fitting a card to a short viewer, keep the curve at least that big, or say what the user loses.
 - **Caches belong to the viewer, not to a card.** A computation shared by cards (a converted molecule, a curve)
   is owned by the viewer's scope and lives until the viewer detaches. A card only waits for it. A computation owned
   by the first card that asked is cancelled when that card is recycled (a resize, a scroll, a property change), and
@@ -130,6 +132,13 @@ A viewer of cards (Datagrid is one) is judged by how well it uses the space:
 For a canvas, size it for `window.devicePixelRatio` and scale the context, or drawings look blurred. Cache what is
 expensive per value (a converted molecule, a computed curve) in a bounded map owned by the viewer's scope, so
 scrolling back costs nothing.
+
+## Rendered state for tests
+
+`isRenderPending` (and `onRendered`) is what tests and screenshots wait on, so it must be exact. It is true from
+construction until the first content is drawn, and again whenever any visible part is still computing or waiting
+to draw. `onRendered` fires each time it turns false. A flag that turns false early makes tests pass or fail by
+timing.
 
 ## Tests
 

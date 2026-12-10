@@ -1,7 +1,9 @@
 // Leak check for a viewer: adds and closes it N times on one table view, then reports what is left, beside
 // a baseline viewer that went through the same loop. arg: JSON
 //   {"viewer": "My viewer", "table": "System:DemoFiles/demog.csv", "cycles": 20, "baseline": "Histogram",
-//    "setup": "<optional JS run once after the table opens, with df and tv in scope>"}
+//    "setup": "<optional JS run once after the table opens, with df and tv in scope>",
+//    "during": "<optional JS run in each cycle while the viewer is open, with df, tv and viewer in scope>"}
+//   e.g. "during": "df.currentRowIdx = 5; df.selection.setAll(true);" moves rows and selects while it is open
 //   node scripts/stand-eval.mjs <alias> scripts/probes/leak-check.js --arg '{"viewer": "My viewer"}'
 // Read the delta: u2 scopes, timers and listeners and debug.diff must stay 0, DOM nodes must not grow more than the
 // baseline's, and pageLeftovers (listeners on window, document or attached elements, and ResizeObservers, added in
@@ -37,10 +39,14 @@ const counts = () => ({
 });
 const delta = (a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k] == null ? null : Math.round((b[k] - a[k]) * 10) / 10]));
 
+const during = opts.during ?
+  new Function('df', 'tv', 'viewer', 'grok', 'ui', 'DG', `return (async () => { ${opts.during} })();`) : null;
 async function cycle(type) {
   const v = tv.addViewer(type);
   await until(() => v.root.isConnected, `${type} shown`);
   await sleep(300);
+  if (during)
+    await during(df, tv, v, grok, ui, DG);
   v.close();
   await until(() => !v.root.isConnected, `${type} closed`);
   await sleep(50);

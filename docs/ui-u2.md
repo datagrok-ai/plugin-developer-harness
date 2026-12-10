@@ -83,6 +83,11 @@ Canvas drawing is not u2's job, and not yours. A value is drawn by the renderer 
   settings the user set on their column), and take the cells from a `DG.Grid` made over that table (it need not be
   shown). Chem's and Helm's renderers keep state on the column, so a bare `GridCell.fromValue` does not work for
   them. Copying the tags keeps the user's settings (colors, monomer width) in your drawing.
+  - A grid that never paints does not load renderers. Register the plugin's renderer once:
+    `DG.GridCellRenderer.register(await grok.functions.call('Chem:chemCellRenderer'))`. For HELM it is
+    `Helm:helmCellRenderer`, for curves `Curves:_FitChartCellRenderer`; `scripts/probes/renderers.js` lists them all.
+  - Sample: `public/packages/ApiSamples/scripts/domains/chem/molecule-grid-cell-widget.js`.
+  - Release the grid (`grid.detach()`) and the widgets with their owner.
 - Check `widget.gridCell.renderer?.name` once: a cell whose renderer was not found falls back to `string`.
 
 Draw only what is visible: a `VirtualGrid` or `VirtualList` cell renders when it is shown. Cache what is
