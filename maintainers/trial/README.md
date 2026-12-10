@@ -14,7 +14,11 @@ conversation, the reviewer writes `review.md`. If the verdict is not ACCEPT, the
 harness agent for one round of fixes (`--fix-rounds`), followed by another review.
 
 Every shell command the agents run sees a sandbox home (`<out>/home`). Its `~/.grok/config.yaml` holds only the
-stand given with `--stand`, so no other server is reachable through grok. The agents run with permission
+stand given with `--stand`, so no other server is reachable through grok. On macOS each agent also runs under
+`sandbox-exec`. It cannot read the maintainer's own checkouts and notes (Desktop, Documents, Downloads, `~/.grok`,
+other Claude projects and their memory; `--deny` adds more), so the developer really starts with no clones.
+Elsewhere, run the trial in a container. The agents keep their own Playwright browsers: a shared cache would let
+their `playwright install` delete browsers that your other installations still need. The agents run with permission
 prompts bypassed: run the trial only on a machine and a stand where that is acceptable.
 
 ```bash

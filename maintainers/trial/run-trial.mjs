@@ -10,10 +10,13 @@
 // Every shell command of the agents runs with HOME set to a sandbox home. That home's ~/.grok/config.yaml
 // holds the one stand the trial may use, so no other server is reachable through grok. Claude itself
 // keeps the real login (its keychain item is shared, so token refreshes stay safe).
+// On macOS every agent also runs under sandbox-exec: it cannot read the maintainer's own checkouts, notes or
+// memory (Desktop, Documents, Downloads, ~/.grok, other Claude projects, ...; add more with --deny), so the
+// "developer without clones" is real. Elsewhere there is no such isolation: run the trial in a container.
 //
 //   node maintainers/trial/run-trial.mjs --feature maintainers/trial/features/helm-viewer.md --stand <alias>
 //        --out <empty dir> [--harness <git url or dir>] [--claude <binary>] [--rounds 40]
-//        [--turn-timeout-min 180] [--fix-rounds 1] [--env NAME=value,NAME=value]
+//        [--turn-timeout-min 180] [--fix-rounds 1] [--env NAME=value,NAME=value] [--deny <dir>,<dir>] [--no-sandbox]
 //
 // --env sets variables in the agents' shells, e.g. HARNESS_PUBLIC_BRANCH=<branch> to test the harness against
 // unmerged changes in public.
@@ -74,11 +77,9 @@ const envFile = path.join(out, 'env.sh');
 const keep = (name, value) => value ? `export ${name}=${JSON.stringify(value)}\n` : '';
 fs.writeFileSync(envFile,
   `export HOME=${JSON.stringify(home)}\n` +
-  // caches only, no knowledge: reuse the downloads instead of fetching them again
+  // npm's cache only adds content, so it is shared. Playwright's is not: its install deletes the browsers of
+  // installations it cannot see (the sandbox hides them), so the agents keep their own under the sandbox home.
   keep('npm_config_cache', path.join(realHome, '.npm')) +
-  keep('PLAYWRIGHT_BROWSERS_PATH', process.env.PLAYWRIGHT_BROWSERS_PATH ??
-    (process.platform === 'darwin' ? path.join(realHome, 'Library', 'Caches', 'ms-playwright') :
-      path.join(realHome, '.cache', 'ms-playwright'))) +
   keep('PUPPETEER_SKIP_DOWNLOAD', process.env.PUPPETEER_SKIP_DOWNLOAD) +
   keep('PUPPETEER_EXECUTABLE_PATH', process.env.PUPPETEER_EXECUTABLE_PATH) +
   'export GIT_TERMINAL_PROMPT=0\n' +
@@ -91,6 +92,34 @@ if (!fs.existsSync(harnessDir)) {
   execFileSync('git', ['clone', '--quiet', opts.harness, harnessDir], {stdio: 'inherit'});
   fs.rmSync(path.join(harnessDir, 'maintainers', 'trial'), {recursive: true, force: true});
 }
+
+// --- the read sandbox (macOS): deny what a fresh developer would not have, allow the trial's own folder
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+const slug = (p) => p.replace(/[^a-zA-Z0-9]/g, '-');
+let sandboxProfile = null;
+if (process.platform === 'darwin' && !opts['no-sandbox']) {
+  const h = realHome;
+  const tmp = `/private/tmp/claude-${process.getuid()}`;
+  // Claude opens its temp root itself: deny the other projects' folders in it, not the root
+  const otherTmp = fs.existsSync(tmp) ? fs.readdirSync(tmp).filter((d) => !d.startsWith(slug(out)))
+    .map((d) => path.join(tmp, d)) : [];
+  const denied = [`${h}/Desktop`, `${h}/Documents`, `${h}/Downloads`, `${h}/.grok`, `${h}/.grok-core`, `${h}/.codex`,
+    `${h}/.copilot`, `${h}/.ssh`, `${h}/.claude/projects`, ...otherTmp,
+    ...String(opts.deny && opts.deny !== true ? opts.deny : '').split(',').filter((d) => d).map((d) => path.resolve(d))];
+  const files = [`${h}/.npmrc`, `${h}/.zsh_history`, `${h}/.bash_history`];
+  sandboxProfile = path.join(out, 'sandbox.sb');
+  fs.writeFileSync(sandboxProfile, `(version 1)
+(allow default)
+(deny file-read-data file-write*
+${denied.map((d) => `  (subpath ${JSON.stringify(d)})`).join('\n')}
+${files.map((f) => `  (literal ${JSON.stringify(f)})`).join('\n')})
+(allow file-read-data file-write*
+  (subpath ${JSON.stringify(out)})
+  (regex #"^${escapeRe(`${h}/.claude/projects/${slug(out)}`)}")
+  (regex #"^${escapeRe(`${tmp}/${slug(out)}`)}"))
+`);
+} else if (!opts['no-sandbox'])
+  console.error('No read sandbox on this system: the agents can read the whole disk. Run the trial in a container.');
 
 const transcript = path.join(out, 'transcript.md');
 const log = (who, text) => fs.appendFileSync(transcript, `\n## ${who} (${new Date().toISOString()})\n\n${text}\n`);
@@ -106,7 +135,9 @@ function runAgent(name, cwd, sessionId, isFirst, prompt, appendSystem) {
     args.push('--append-system-prompt', appendSystem);
   const started = Date.now();
   return new Promise((resolve) => {
-    const child = spawn(opts.claude, args, {cwd, env: {...process.env, CLAUDE_ENV_FILE: envFile},
+    const [cmd, cmdArgs] = sandboxProfile ? ['sandbox-exec', ['-f', sandboxProfile, opts.claude, ...args]] :
+      [opts.claude, args];
+    const child = spawn(cmd, cmdArgs, {cwd, env: {...process.env, CLAUDE_ENV_FILE: envFile},
       stdio: ['ignore', 'pipe', 'pipe']});
     let stdout = '';
     let stderr = '';
@@ -155,10 +186,13 @@ async function harnessSays(text) {
 }
 
 const END = /\[\[END\]\]/;
+const BROKEN = /ended without a result/;
 async function conversation(opening, rounds) {
   let toHarness = opening;
   for (let round = 0; round < rounds; round++) {
     const reply = await harnessSays(toHarness);
+    if (BROKEN.test(reply) && BROKEN.test(toHarness))
+      throw new Error(`the agents keep failing; see ${logs}`);
     const answer = await developerSays(`The agent replied:\n\n${reply}`);
     if (END.test(answer))
       return true;
@@ -169,8 +203,13 @@ async function conversation(opening, rounds) {
 
 fs.writeFileSync(transcript, `# Harness trial\n\nfeature: ${path.basename(opts.feature)}, stand: ${opts.stand}, ` +
   `started ${new Date().toISOString()}\n`);
-const opening = await developerSays(`Your brief:\n\n${brief}\n\nWrite your first message to the agent: ask for the ` +
+const opening0 = await developerSays(`Your brief:\n\n${brief}\n\nWrite your first message to the agent: ask for the ` +
   'feature in your own words, the way you would type it to a coding agent. Only the message, nothing else.');
+if (BROKEN.test(opening0)) {
+  console.error(`the developer agent failed to start; see ${logs}`);
+  process.exit(1);
+}
+const opening = opening0;
 const finished = await conversation(opening, Number(opts.rounds));
 log('trial', finished ? 'the developer ended the conversation' : 'stopped at the round limit');
 
