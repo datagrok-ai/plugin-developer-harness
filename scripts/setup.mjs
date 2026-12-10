@@ -171,6 +171,10 @@ function writeBlock(file, block) {
   const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const re = new RegExp(`\\n?${MARK_START}[\\s\\S]*?${MARK_END}\\n?`);
   const rest = text.replace(re, '\n').trimEnd();
+  if (!block && !rest) {
+    fs.rmSync(file, {force: true}); // attach made it: nothing of the project's is in it
+    return;
+  }
   fs.writeFileSync(file, block ? `${rest ? rest + '\n\n' : ''}${MARK_START}\n${block}\n${MARK_END}\n` : rest + '\n');
 }
 
