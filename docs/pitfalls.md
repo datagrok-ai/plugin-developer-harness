@@ -78,6 +78,9 @@ Some of public's own guidance predates current practice:
 - **Events fire in bursts** (dragging a selection fires many changes). Debounce, or update only what changed.
 - **Bare subscriptions leak.** Every `.subscribe(` needs an owner that ends it ([ui-u2.md](ui-u2.md)).
 
+- **`grok.shell.o = x` freezes the context panel for about a second** (`setCurrentObject(x, true)`), so a second
+  change soon after is dropped. To show objects in the panel one after another, use
+  `grok.shell.setCurrentObject(x, false, true)`.
 - **Detection by sampling:** the platform's detector helper (`DG.Detector.sampleCategories`) counts empty values in
   its ratio, so a mostly empty column with one match can pass. Check the non-empty values yourself when that
   matters.

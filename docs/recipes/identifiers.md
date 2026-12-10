@@ -55,7 +55,10 @@ Register the detector and an object handler yourself:
   results. For a hover over cells, give the semantic type a cell renderer that shows the tooltip, as the
   compound-IDs trial did, and record why in the plugin's notes.
 - **Moving the current cell from code does not change the context panel:** the panel follows the user's clicks.
-  Tests that check a panel click the cell (BDD) or call the panel function directly (package tests).
+  To show an object there from code, use `grok.shell.setCurrentObject(value, false, true)`. Assigning
+  `grok.shell.o = value` freezes the panel for a second, and changes made meanwhile are dropped (from
+  `public/js-api/src/shell.ts`; found by the compound-IDs extension trial). Tests that check a panel click the cell
+  (BDD) or call the panel function directly (package tests).
 - A regular expression that matches too much makes every matching string in every table an identifier. Anchor it,
   and test it against a column of ordinary values.
 - The UI a handler renders (cards, panels) is built with u2 and owned by what shows it (`host()` for a panel).
