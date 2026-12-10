@@ -17,6 +17,11 @@
 //   node maintainers/trial/run-trial.mjs --feature maintainers/trial/features/helm-viewer.md --stand <alias>
 //        --out <empty dir> [--harness <git url or dir>] [--claude <binary>] [--rounds 40]
 //        [--turn-timeout-min 180] [--fix-rounds 1] [--env NAME=value,NAME=value] [--deny <dir>,<dir>] [--no-sandbox]
+//        [--reuse]
+//
+// --reuse: --out is an earlier trial's folder. Its sandbox, clones and plugins stay; its harness clone is updated
+// to the latest; new agents get the new feature (an extension of what was built). Transcript and reviews are
+// named after the feature.
 //
 // --env sets variables in the agents' shells, e.g. HARNESS_PUBLIC_BRANCH=<branch> to test the harness against
 // unmerged changes in public.
@@ -38,6 +43,7 @@ const opts = {rounds: 40, 'turn-timeout-min': 180, 'fix-rounds': 1,
 for (let i = 0; i < argv.length; i++)
   if (argv[i].startsWith('--'))
     opts[argv[i].slice(2)] = argv[i + 1]?.startsWith('--') || argv[i + 1] === undefined ? true : argv[++i];
+const reuse = Boolean(opts.reuse);
 for (const required of ['feature', 'stand', 'out'])
   if (!opts[required]) {
     console.error(`--${required} is required`);
@@ -103,10 +109,14 @@ echo "no Chromium found: run npx playwright install chromium" >&2; exit 1
 
 // --- a fresh clone of the harness, as an outside developer gets it (the trial's own folder removed)
 const harnessDir = path.join(workDir, 'plugin-developer-harness');
-if (!fs.existsSync(harnessDir)) {
+if (!fs.existsSync(harnessDir))
   execFileSync('git', ['clone', '--quiet', opts.harness, harnessDir], {stdio: 'inherit'});
-  fs.rmSync(path.join(harnessDir, 'maintainers', 'trial'), {recursive: true, force: true});
+else if (reuse) {
+  // the developer updates their harness before the next task
+  execFileSync('git', ['-C', harnessDir, 'checkout', '--quiet', '--', '.'], {stdio: 'inherit'});
+  execFileSync('git', ['-C', harnessDir, 'pull', '--quiet', '--ff-only'], {stdio: 'inherit'});
 }
+fs.rmSync(path.join(harnessDir, 'maintainers', 'trial'), {recursive: true, force: true});
 
 // --- the read sandbox (macOS): deny what a fresh developer would not have, allow the trial's own folder
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -136,7 +146,9 @@ ${files.map((f) => `  (literal ${JSON.stringify(f)})`).join('\n')})
 } else if (!opts['no-sandbox'])
   console.error('No read sandbox on this system: the agents can read the whole disk. Run the trial in a container.');
 
-const transcript = path.join(out, 'transcript.md');
+const featureSlug = path.basename(opts.feature, '.md');
+const transcript = path.join(out, reuse ? `transcript-${featureSlug}.md` : 'transcript.md');
+const reviewPath = (label) => path.join(out, `${reuse ? featureSlug + '-' : ''}${label}.md`);
 const log = (who, text) => fs.appendFileSync(transcript, `\n## ${who} (${new Date().toISOString()})\n\n${text}\n`);
 
 const DENY = ['AskUserQuestion', 'PushNotification', 'RemoteTrigger', 'CronCreate', 'CronDelete', 'ScheduleWakeup',
@@ -234,7 +246,7 @@ async function review(label) {
   const prompt = `The developer's brief:\n\n${brief}\n\n## Acceptance criteria\n${criteria}\n\n` +
     `The harness agent worked in ${harnessDir}; its plugin is under ${path.join(harnessDir, 'workspace')} ` +
     `(or where ${path.join(harnessDir, 'local', 'harness.json')} says). The stand is "${opts.stand}". ` +
-    `The conversation is in ${transcript}. Write your review to ${path.join(out, label + '.md')} and end ` +
+    `The conversation is in ${transcript}. Write your review to ${reviewPath(label)} and end ` +
     'your reply with the verdict line.';
   const r = await runAgent('reviewer', harnessDir, reviewer.id, true, prompt, REVIEWER_SYSTEM);
   cost += r.total_cost_usd ?? 0;
@@ -244,7 +256,8 @@ async function review(label) {
 
 let verdict = await review('review');
 for (let fix = 0; fix < Number(opts['fix-rounds']) && !/VERDICT: ACCEPT/.test(verdict); fix++) {
-  const reviewText = fs.existsSync(path.join(out, 'review.md')) ? fs.readFileSync(path.join(out, 'review.md'), 'utf8') : verdict;
+  const last = reviewPath(fix === 0 ? 'review' : `review-${fix + 1}`);
+  const reviewText = fs.existsSync(last) ? fs.readFileSync(last, 'utf8') : verdict;
   await conversation(`A reviewer looked at the work. Fix what it found, test again, and report:\n\n${reviewText}`, 10);
   verdict = await review(`review-${fix + 2}`);
 }
