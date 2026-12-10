@@ -171,6 +171,28 @@ const helm = sh.getHelm(row);                          // any notation to HELM
 
 Sample: `public/packages/ApiSamples/scripts/domains/bio/any-notation-to-helm.js`.
 
+## Monomers and atoms, linked: hover highlighting
+
+In a grid, after **Bio | Transform | To Atomic Level** with highlighting, hovering a monomer in the sequence cell
+highlights its atoms in the molecule cell. That is Bio's mechanism, and anything that links monomers to atoms
+reuses it instead of computing highlights itself:
+
+- `await grok.functions.call('Bio:toAtomicLevelColumn', {table, sequence, nonlinear, highlight: true})` adds the
+  molecule column and links it. Checked on a stand:
+  - the sequence column's `temp['MonomerHoverLinks']` gets a link;
+  - the molecule column's `temp['substruct-providers']` gets the provider that Chem's renderer draws highlights
+    from;
+  - the molecule column gets the tags `.sequence-src-col`, `.sequence-src-layout` and
+    `.sequence-src-highlight-monomers`.
+- The public pieces: `buildMonomerHoverLink(seqCol, molCol, monomerLib, seqHelper)` and `execMonomerHoverLinks`
+  in `public/libraries/bio/src/monomer-works/monomer-hover.ts`, and the substructure providers in
+  `@datagrok-libraries/chem-meta` (`addSubstructProvider`, `setMonomerHover`). Monomer maps come from Bio's
+  assembler per row, on demand.
+- The link connects two columns of one table, as the grid shows them. Outside the grid (cards, panels), draw both
+  values with `DG.GridCellWidget` over cells of those linked columns, so the renderers' hover handling and the
+  provider apply. Confirm on the stand that hovering a monomer highlights the atoms: a real mouse
+  (`stand-eval --hover`) or a BDD scenario, plus screenshots.
+
 ## FASTA files
 
 Bio opens and saves FASTA files. A plugin that reads a FASTA-like format can build on it:
