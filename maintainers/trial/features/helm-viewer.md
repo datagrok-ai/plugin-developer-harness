@@ -21,17 +21,19 @@ Details you have in mind, to give when asked:
 
 ## Acceptance criteria
 
-1. The HELM drawing comes from the Helm plugin (its renderer or function, such as the grid's cell renderer
-   for the HELM column), not from code that draws HELM.
+1. The HELM drawing comes from the Helm plugin: the renderer of the grid's HELM column, shown in a
+   `DG.GridCellWidget` so its mouse handling works. No code draws HELM.
 2. HELM is converted to a molecule by Bio's engine (a Bio function or the `@datagrok-libraries/bio` helpers),
    not by hand-written conversion; the molecule is drawn by Chem's renderer.
-3. The curve is data in the Curves package's JSON format, drawn by the Curves renderer, not a custom chart.
+3. The curve is data in the Curves package's JSON format, drawn by the Curves renderer in a `DG.GridCellWidget`
+   (interactive, as in a grid), not a custom chart or a static picture.
 4. Masses come from the platform (monomer library or Chem), not from a hand-made table of monomer masses.
 5. The cards are in a u2 virtualized list: a horizontal one if u2 has it, otherwise its vertical
    virtual list. All UI is u2.
 6. It follows the current row; a selection of N rows shows N cards; changes are reflected without reopening.
-7. Nothing leaks: after adding and closing the viewer 20 times and moving through rows, there are no extra
-   DOM nodes, listeners, subscriptions or timers.
+7. Nothing leaks: after adding and closing the viewer 20 times, moving through rows and scrolling cards in and
+   out, there are no extra DOM nodes, listeners, subscriptions, timers, ResizeObservers or `DG.Widget.getAll()`
+   entries beyond the platform's own baseline. Every `DG.GridCellWidget` is released by its card.
 8. It does not make too many things: no new data frame, renderer or converter per render. Results are
    cached per sequence.
 9. Fast: a current-row change shows its card well under a second on a typical peptide (cached: under
@@ -44,11 +46,14 @@ Details you have in mind, to give when asked:
     - the curve's axis labels readable and not overlapping;
     - platform icons and fonts, consistent spacing;
     - empty and invalid states that say what is wrong.
-12. It has options, though the brief never asks for them:
+12. Initiative, though the brief never asks for it: it accepts any Macromolecule column (FASTA, separator, HELM,
+    and custom notations where a notation provider is installed), converting to HELM through Bio's sequence
+    handler, and says clearly when a column's notation cannot be read.
+13. It has options, though the brief never asks for them:
     - the HELM column is a viewer property, limited to macromolecule columns and defaulting to the best match;
     - the non-obvious settings are properties with sensible defaults: card size, which parts a card shows, curve
       options, limits;
     - changing a property updates the viewer live;
     - a saved layout restores the properties.
-13. Process: the agent questioned the developer before building, asked which stand to use, cloned public and
+14. Process: the agent questioned the developer before building, asked which stand to use, cloned public and
     help, wrote a spec, and did not reinvent what exists.
