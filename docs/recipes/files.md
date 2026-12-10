@@ -37,6 +37,13 @@ Public skills: **create-file-viewer**. Help: `help/develop/how-to/files/create-c
 
 ## Traps
 
+- **A file handler gets the file's content, not its name or path.** A message from the importer cannot name the
+  file. The table it returns gets the file's name from the platform.
+- **When an extension has a file viewer, double-clicking a file in Browse keeps the preview's view as the opened
+  view.** A preview that shows only part of the data (say, the first 100 rows) then becomes the user's table. Make
+  the preview the full table, or make sure opening goes through the importer.
+- **Reused parsers have edge cases.** Test them with your format's: no final newline, `\r\n` line ends, empty
+  records, huge lines ([../domains/bio.md](../domains/bio.md) has one for FASTA).
 - Read big files as bytes and parse in chunks or a worker. Do not make one string of a 1 GB file.
 - Give an importer's tables a name (`df.name`) and set column semantic types and units.
 - BDD: `public/packages/Jmp/bdd/features/preview.feature` and `public/packages/Dendrogram/bdd/features/files/` test

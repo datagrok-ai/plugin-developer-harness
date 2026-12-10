@@ -43,10 +43,15 @@ node scripts/plugin-test.mjs <alias> <plugin folder> --skip-build --skip-publish
 ```
 
 The wrapper runs `grok test --host <alias> --skip-node` with Playwright's Chromium as Puppeteer's browser.
+If that browser fails to start ("Session closed", "Target closed"), which happens in containers and sandboxes where
+Chrome's own sandbox cannot run, add `--chrome-no-sandbox`.
 - `--skip-node` is needed because the Node test pass cannot load u2 plugins. Deleting the `testNode` export from
   `package-test.ts` works too.
 - `grok test` runs plugins that use u2 in **strict mode**: a u2 misuse throws `U2UsageError` and fails the run.
   Its message names minified classes; the stack's `webpack://` frame names the file.
+
+Test what you reuse, too. A package test for each reused function with your data's edge cases (an empty value,
+the last record of a file, a huge value) catches the reused function's bugs before users do.
 
 Traps:
 - **No `instanceof` on your own classes across the two bundles.** The plugin's code is in `package.js` and the

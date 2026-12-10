@@ -108,7 +108,9 @@ function repoState(name, dir) {
   try {
     linked = fs.realpathSync(path.join(root, name)) === fs.realpathSync(dir);
   } catch {}
-  return {ok: true, path: dir, linked, branch, dirty, head};
+  const follows = branchOf(name);
+  return {ok: true, path: dir, linked, branch, dirty, head,
+    ...(follows !== 'master' ? {note: `follows ${follows}, not master (HARNESS_${name.toUpperCase()}_BRANCH): tell the developer`} : {})};
 }
 
 function pull(name, dir) {

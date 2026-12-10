@@ -18,6 +18,9 @@ renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
 - **Beside the platform's own UI:** the same view with a built-in viewer, or the grid, next to yours. Yours should
   not stand out.
 
+Save the screenshots in the plugin's `screenshots/` folder, not a temporary folder, and list them in `NOTES.md`
+with the state each shows. The developer and reviewers look there.
+
 Take a screenshot when the UI says it is drawn, not after a fixed sleep. Wait for its status provider's numbers,
 `isRenderPending === false`, or `onRendered`. The first time a plugin loads on a page takes seconds, and a shot
 taken too early shows a blank area that looks like a bug.

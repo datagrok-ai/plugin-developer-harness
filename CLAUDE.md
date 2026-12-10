@@ -21,7 +21,9 @@ says where to look in them, what to reuse, how to ask, and how to test. Read it 
 
 ## Paths
 
-`public/` and `help/` in this folder link to the developer's clones. Every `public/...` and `help/...`
+`public/` and `help/` in this folder link to the developer's clones. Chem, Bio, Helm, Peptides and
+SequenceTranslator are not in public: their source is private, they are installed on stands, and
+[docs/domains/](docs/domains/README.md) describes how to use them. Every `public/...` and `help/...`
 path in this harness resolves from here, and so does Read and Grep on them. Paths inside public's own
 documents and skills are relative to `public/`. Plugins live in `workspace/`, or where
 `local/harness.json` says (`workspace`). `local/` holds this machine's settings; it is not committed.

@@ -150,6 +150,22 @@ Samples are in `public/packages/ApiSamples/scripts/domains/bio/`; the HELM ones 
 | Sequence space | `Bio:sequenceSpaceTopMenu({table, molecules, methodName: 'UMAP', similarityMetric: 'Hamming', plotEmbeddings: true})` | `sequence-space.js` |
 | Activity cliffs | `Bio:activityCliffs({table, molecules: <column>, activities, similarity, methodName, similarityMetric, preprocessingFunction})` | `sequence-activity-cliffs.js` |
 
+## FASTA files
+
+Bio opens and saves FASTA files. A plugin that reads a FASTA-like format can build on it:
+
+- `await grok.functions.call('Bio:importFasta', {fileContent: text})` returns a list with one table. Its columns are
+  the header (description) as one string column, and the sequence as a detected `Macromolecule` column (FASTA,
+  alphabet detected). It joins wrapped sequence lines, and reads 50,000 records in well under a second.
+  - **Trap (Bio 3.1, checked on a stand 2026-12-10):** text that does not end with a newline loses the last
+    character of its last sequence (`>P1\nACDEFG` reads as `ACDEF`). Append `'\n'` when the text does not end
+    with one.
+  - It keeps a header whole: split `>ID|key=value` yourself.
+- `Bio:saveAsFasta` is the "Save as FASTA" exporter (role `fileExporter`). It writes the chosen ID columns joined
+  into the header, without key names.
+- Test any reused parser with the edge cases of your format: no final newline, Windows line ends, empty records,
+  very long lines.
+
 ## Traps
 
 1. **`Bio:activityCliffs` needs the column object for `molecules`**, although its signature says `string`. With the

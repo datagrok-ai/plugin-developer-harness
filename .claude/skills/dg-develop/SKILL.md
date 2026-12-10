@@ -46,7 +46,9 @@ changing anything, so you know which failures were already there.
   ([docs/examples.md](../../../docs/examples.md)) and its recipe ([docs/recipes/](../../../docs/recipes/README.md)).
 - Build UI with u2 (**dg-ui**). Make domain calls as the domain guides say.
 - Never edit `src/package.g.ts`: the build regenerates it.
-- Keep `NOTES.md` in the plugin: decisions, the traps you hit, what you measured.
+- Keep `NOTES.md` in the plugin: decisions, the traps you hit, what you measured, and an **Open requests** list.
+  Every request the developer makes goes on it until it is done. Before you end a turn, check the list: every
+  item is done (with its evidence) or still listed. The next session starts from it.
 - Follow `public/.claude/rules/code-style.md`: minimal code, reuse, no speculative helpers.
 
 ## 4. Build and publish
