@@ -19,6 +19,10 @@ Traps that cost earlier developers time. Each has its fix.
   `grok check` warn.** Rewrite the registration with decorators, and `npm uninstall` the three.
 - **`npm run build` does not type-check.** Run `npm run typecheck` too.
 - **The Node test pass cannot load u2 plugins.** Use `--skip-node` (`scripts/plugin-test.mjs` adds it).
+- **`src/package-api.ts`, which the build also generates, can carry wrong function names** (for example a
+  capitalized name, or a missing `_` prefix). Do not call your own or another plugin's functions through it. Call
+  `grok.functions.call('Pkg:exactName', ...)` with the name the functions probe shows. Leave the file alone: the
+  build rewrites it.
 - **`src/package.g.ts` is generated.** Never edit it. Fix the decorators in `package.ts` and rebuild.
 - **Typed wrappers of the private plugins are not on npm** (Chem's and Bio's npm packages carry no `package-api.ts`).
   Write your own small typed module for the calls you make.
