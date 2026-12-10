@@ -12,7 +12,9 @@ renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
 - **The main state**, with realistic data: long names, long sequences, big and small numbers.
 - **The edge states the spec lists:** empty, no current row, an invalid value, one item, many items. Include the
   case where the items do not fit and must scroll.
-- **Sizes:** the viewer docked narrow (about 300 px) and wide, and a short height. Make a viewer narrow with
+- **Sizes:** the viewer docked narrow (about 300 px) and wide, and **short**: docked beside or under a built-in viewer
+  at half the view's height. Content must fit the height it gets (scale, scroll inside, or hide parts by a property).
+  A fixed height that clips the bottom (an axis, a button) is a defect. Make a viewer narrow with
   `grok.shell.tv.dockManager.dock(viewer, 'right', null, '', 0.2)`, or by setting `viewer.root.style.width`
   in a probe.
 - **Beside the platform's own UI:** the same view with a built-in viewer, or the grid, next to yours. Yours should
@@ -36,7 +38,8 @@ taken too early shows a blank area that looks like a bug.
 | Type | the platform font and sizes; u2's text styles | a different font family, oversized headings, bold everywhere |
 | Color | the platform's design tokens (`var(--grey-5)`, `var(--blue-1)`, ...), color coding from the column | hard-coded `#hex` colors, a palette of its own, low contrast |
 | Drawings | molecules, sequences and curves drawn by their plugins at the right size for the canvas, crisp at 2x (canvas sized by `devicePixelRatio`) | blurry or stretched drawings, a structure clipped at the edge, axis labels overlapping |
-| States | empty, loading and error states say what is going on in a short line | a blank area, a spinner that never ends, a stack trace |
+| States | empty, loading and error states say what is going on in a short line, once | a blank area, a spinner that never ends, a stack trace, the same message twice |
+| Scrolling | content that continues out of view shows a scrollbar or a cut-off item at the edge | a strip that looks complete while 1,000 items hide beyond it |
 | Motion | nothing jumps when data arrives; the scroll position is kept | the layout shifting as images load, the list jumping to the top on each change |
 
 ## Measure

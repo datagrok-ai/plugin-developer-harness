@@ -57,9 +57,14 @@ under `node_modules/@datagrok-libraries/u2/`.
 | a picker of a column or table | `columnInput`, `tableInput` from `@datagrok-libraries/u2/dg` | u2 `AGENTS.md` rules |
 
 u2 has **no horizontal virtual list**. `VirtualList`, `VirtualGrid`, `DataTable` and `VirtualTree` all
-virtualize vertically. For cards side by side use `VirtualGrid`. For one row that scrolls sideways, either say
-that u2 lacks it and build the closest owned component, or use a `VirtualGrid` one row high. Never subclass
-or patch u2's internals.
+virtualize vertically. Use what u2 has:
+- **cards side by side** (as many per row as fit, rows scrolling down): `VirtualGrid`;
+- **one card per line:** `VirtualList`.
+
+Never write your own virtualized scroller: it is code that u2 already maintains, tests and keeps accessible.
+If the request asks for one row that scrolls sideways, tell the developer at intake that u2 has no such list.
+Recommend `VirtualGrid` (or `VirtualList`), and build the sideways strip only if they still want it after hearing
+the trade-off (new code to maintain). Never subclass or patch u2's internals.
 
 ## Drawing inside u2 controls
 

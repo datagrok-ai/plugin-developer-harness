@@ -53,7 +53,9 @@ rows, both typical and worst case? Missing, invalid or mixed values?
 new one)? What row counts must it handle? It must not leak (this is a rule, not a question).
 
 **Reuse.** "I plan to use `<function or renderer>` for `<part>`. It already does `<behavior>`." Confirm, or
-ask which of two existing options fits.
+ask which of two existing options fits. When the request needs something the platform or u2 lacks (for example a
+sideways virtual strip; u2's virtual lists scroll down), say so. Recommend the closest existing component, and
+name the cost of the alternative (new code to maintain). Let the developer choose.
 
 **Testing.** The stand comes from dg-setup. Which scenarios must the BDD features cover? Which dataset do
 they use?

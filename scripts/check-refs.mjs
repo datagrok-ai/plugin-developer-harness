@@ -4,8 +4,11 @@
 // Prints the broken ones and exits 1 if there are any. Run it after pulling the clones and after
 // editing docs; the maintainers' refresh runs it too.
 //
-//   node scripts/check-refs.mjs [--quiet]
+//   node scripts/check-refs.mjs [--quiet] [--master]
+//
+// --master also flags paths that exist in the clone but not on its origin/master (a branch the clone follows).
 
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -13,6 +16,8 @@ import {fileURLToPath} from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = new Set(['node_modules', 'public', 'help', 'workspace', 'local', '.git']);
 const quiet = process.argv.includes('--quiet');
+const onMaster = process.argv.includes('--master');
+const offMaster = [];
 
 function* files(dir) {
   for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
@@ -54,6 +59,15 @@ for (const file of files(root)) {
       checked++;
       if (!fs.existsSync(path.join(root, ref)))
         broken.push(`${rel}:${i + 1}  ${ref}`);
+      else if (onMaster) {
+        const [repo, ...rest] = ref.split('/');
+        try {
+          execFileSync('git', ['-C', path.join(root, repo), 'cat-file', '-e', `origin/master:${rest.join('/')}`],
+            {stdio: 'ignore'});
+        } catch {
+          offMaster.push(`${rel}:${i + 1}  ${ref}`);
+        }
+      }
     }
     if (!file.endsWith('.md'))
       return;
@@ -72,4 +86,9 @@ if (!quiet || broken.length)
   console.log(`${checked} references checked, ${broken.length} broken`);
 for (const b of broken)
   console.log('  ' + b);
-process.exit(broken.length ? 1 : 0);
+if (onMaster) {
+  console.log(`${offMaster.length} exist only off origin/master`);
+  for (const b of offMaster)
+    console.log('  ' + b);
+}
+process.exit(broken.length || offMaster.length ? 1 : 0);

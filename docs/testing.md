@@ -44,7 +44,14 @@ node scripts/plugin-test.mjs <alias> <plugin folder> --skip-build --skip-publish
 
 The wrapper runs `grok test --host <alias> --skip-node` with Playwright's Chromium as Puppeteer's browser.
 If that browser fails to start ("Session closed", "Target closed"), which happens in containers and sandboxes where
-Chrome's own sandbox cannot run, add `--chrome-no-sandbox`.
+Chrome's own sandbox cannot run, add `--chrome-no-sandbox`. If `grok test` still cannot run, run the published
+plugin's tests inside a stand page:
+
+```bash
+node scripts/stand-eval.mjs <alias> scripts/probes/package-tests.js --arg '{"package": "Myplugin"}' --timeout 900
+```
+
+Report that you used this route and why.
 - `--skip-node` is needed because the Node test pass cannot load u2 plugins. Deleting the `testNode` export from
   `package-test.ts` works too.
 - `grok test` runs plugins that use u2 in **strict mode**: a u2 misuse throws `U2UsageError` and fails the run.

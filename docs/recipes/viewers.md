@@ -60,6 +60,18 @@ current), as with every built-in viewer. Do this whether or not the request ment
 - **Every non-obvious choice is a property with a sensible default:** sizes (card width and height), what to show
   (toggles for each part of a card), counts and limits, modes, color coding, units and thresholds. Ask yourself:
   "would two users want this differently?" If yes, it is a property.
+- **What a reviewer expects as properties**, at least:
+  - the columns read;
+  - sizes (item width and height, or a size mode);
+  - which parts are shown;
+  - the options of each part: for a curve, what the axes show, points or line, scale, axis labels; for a drawing,
+    its size or zoom;
+  - limits: how many items, cache sizes;
+  - the choices the spec left to a default: mass type, units, sort order, color coding.
+- **A column property filters by semantic type and column type only, not by units.** A Macromolecule property
+  also offers FASTA and separator columns. Rather than rejecting them, accept any notation and convert values to
+  the one you need through Bio's sequence handler (`getHelm(i)` gives HELM for any notation;
+  [../domains/bio.md](../domains/bio.md)). Show a message only when conversion is impossible.
 - **Properties apply live:** `onPropertyChanged` updates the view without a reload.
 - **They are saved with the layout and the project.** Properties are, automatically. Do not keep a choice in a
   field that is not a property.
@@ -81,8 +93,11 @@ current), as with every built-in viewer. Do this whether or not the request ment
 - These events fire in bursts, for example while dragging a selection. Debounce, or rebuild only the items that
   changed, keyed by row index or value.
 - Hundreds of selected rows: put the items in a u2 `VirtualGrid` (cards side by side, as many per row as fit) or
-  `VirtualList` (vertical). Each cell renders only when it is visible. u2 has no horizontal virtual list
-  ([../ui-u2.md](../ui-u2.md)).
+  `VirtualList` (vertical). Each cell renders only when it is visible. u2 has no horizontal virtual list, and a
+  hand-written one is not the fallback ([../ui-u2.md](../ui-u2.md)).
+- A cell that scrolls back into view draws again. Keep what is costly to make (a converted molecule, a picture,
+  a computed curve) in a bounded cache keyed by the value. Create renderers and editors once per viewer, never per
+  cell.
 
 ## Drawing on cards
 

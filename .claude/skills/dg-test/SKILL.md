@@ -20,7 +20,8 @@ traps of each step. Do them all, in order.
    node scripts/plugin-bdd.mjs <alias> <plugin folder> compile
    node scripts/plugin-bdd.mjs <alias> <plugin folder> run --reporter=list
    ```
-   A scenario that fails is fixed in the plugin, or in the feature if the feature was wrong. Never delete it to get
+   Include a scenario that changes the viewer's properties, saves the layout, reopens it and finds the properties
+   restored. A scenario that fails is fixed in the plugin, or in the feature if the feature was wrong. Never delete it to get
    green. A step the vocabulary lacks goes in `bdd/bindings/`.
 4. **How it looks** ([docs/visual-check.md](../../../docs/visual-check.md)): screenshots of every state (main,
    empty, invalid, many items) at a narrow and a wide size, taken once the UI reports it has drawn. Read each png.

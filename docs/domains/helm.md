@@ -14,7 +14,13 @@ calls return at once.
 
 Three routes draw correctly; pick by where the picture goes.
 
-**1. Web editor in view-only mode (recommended for a panel or a viewer).** Synchronous, 1-3 ms per value, numbers
+**For many values at once** (cards, a list), use route 2. One renderer is shared by every cell, and pictures can
+be cached per value. The web editor of route 1 is a heavyweight object per instance, with no dispose, so making
+one per card costs memory and time as cards scroll in and out. It also scales each HELM to its box, so a long
+chain becomes unreadable and a short one huge. Size the drawing for the chain length (the renderer wraps long
+chains by Helm's `MonomersPerRow` setting).
+
+**1. Web editor in view-only mode (for one value: a panel, a dialog).** Synchronous, 1-3 ms per value, numbers
 the monomers, and the same object gives formula and mass.
 
 ```js
