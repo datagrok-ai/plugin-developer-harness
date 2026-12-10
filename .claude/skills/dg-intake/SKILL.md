@@ -11,13 +11,19 @@ on become the BDD scenarios that test the work, so they must be concrete enough 
 
 ## How to ask
 
-- Ask in rounds of at most four questions. Use the question tool when you have one. Otherwise write a
-  numbered list, end your turn and wait for the answers.
+The developer wants to leave you working, so this is the time to ask, not later.
+- **One round, two at most.** Cover setup (clones, stand) and everything about the feature you can foresee for the
+  whole job, including what you would otherwise ask mid-build: limits, defaults, empty and error states, layout
+  trade-offs, what may change in their data. Group the questions under headings. Use the question tool when you
+  have one; otherwise write a numbered list, end your turn and wait.
+- **End with:** "May I finish unattended, deciding anything else on my recommendations? I'll stop only to confirm
+  the spec, for a change of scope or data, and at the end." If they say yes, keep to it.
 - Every question offers options and a recommended answer with a one-line reason, so the developer can
   answer "1a, 2 recommended, 3: …".
 - Do not ask what the request already answers, and do not ask what you can find out yourself: the data in a
   file they named, whether a function exists, what a plugin provides. Find it out instead.
-- Usually two or three rounds. Stop when the open questions would not change what you build.
+- Stop when the open questions would not change what you build. A question whose recommended answer you would
+  take anyway is a decision: make it, and write it under Decisions in `NOTES.md`.
 
 ## Before the first round
 
@@ -87,5 +93,6 @@ Write `<plugin folder>/SPEC.md`:
 ## Open questions    anything still unsettled, with the assumption you will make
 ```
 
-Show the developer the Behavior and Reuse plan sections and ask once: "Build this?" Change what they
+Show the developer the Behavior and Reuse plan sections, with the decisions you made on your own, and ask once:
+"Build this?" This is the last stop before the work is done, unless a checkpoint comes up. Change what they
 correct. Then continue with **dg-develop**.

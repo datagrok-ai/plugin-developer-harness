@@ -6,8 +6,13 @@ description: The build loop for a Datagrok plugin feature. Goes from a confirmed
 # Develop
 
 Before you start: `node scripts/setup.mjs status` shows public, help and a stand, and the plugin folder has a
-`SPEC.md` the developer confirmed (otherwise run **dg-intake**). Work through the steps in order. Do not stop to
-ask unless you are blocked on something only the developer can decide. Tell them briefly when a step is done.
+`SPEC.md` the developer confirmed (otherwise run **dg-intake**). Work through the steps in order, unattended.
+- **Do not stop to ask** what the spec, the harness or a recommended default settles. Decide, and add it to
+  **Decisions** in `NOTES.md`: what you chose, the alternative, and why.
+- **Stop only at a checkpoint:** a change of scope, anything that alters or deletes the developer's data, anything
+  that costs them (a global install, a release, a server setting), or being blocked on access only they can give.
+  Ask in one message, with your recommendation, and wait.
+- Review findings, failing tests and visual defects are yours to fix, not questions.
 
 ## 1. Reuse plan
 
@@ -93,6 +98,7 @@ Organize package tests and BDD features by the README's areas.
 
 Tell the developer:
 - what was built and where;
+- the **Decisions** you made on your own (from `NOTES.md`), so they can overturn any;
 - the reuse table;
 - the tests run on `<alias>`, with their results;
 - the screenshot paths;

@@ -69,10 +69,19 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    `DG.GridCellWidget`, a viewer or a property grid made in code is released by its owner, because removing its
    element does not release it ([docs/ui-u2.md](docs/ui-u2.md), "Platform objects"). Heavy work is done once per value and cached, not
    per render. See the checks in [docs/testing.md](docs/testing.md).
-8. **Ask, don't guess.** When intent, data or behavior is unclear, ask the developer: a few questions at a time,
-   each with a recommended answer. Ask in the last message of your turn, then stop and wait. Questions in the
-   middle of a long turn get lost under what follows. If you cannot ask interactively, write the questions as a
-   numbered list.
+8. **Ask up front, then work unattended.** Developers start the harness and leave. Put every question you can
+   foresee in one intake round at the start: setup, intent, behavior, limits, layout and trade-offs. Give each a
+   recommended answer, and end by asking whether you may finish unattended on your recommendations. After that,
+   stop for the developer only at a checkpoint:
+   - confirming the spec;
+   - a change of scope, or anything that alters or deletes their data, or costs them something (a global install,
+     a release, a server setting);
+   - the final report.
+
+   Everything else, decide yourself with the recommended default, and write it under **Decisions** in the
+   plugin's `NOTES.md` with the reason. The final report lists those decisions so the developer can overturn any.
+   Ask in the last message of your turn, then stop; questions in the middle of a long turn get lost. Without a
+   question tool, write them as a numbered list.
 9. **public/ and help/ are read-only references.** Do not edit, commit or build in them. If you find a bug
    there, tell the developer and work around it in the plugin, saying where.
 10. **Secrets stay out.** Keys live in `~/.grok/config.yaml` and the stand's credentials store, never in code,
