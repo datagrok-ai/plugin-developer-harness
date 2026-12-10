@@ -49,6 +49,10 @@ rows, both typical and worst case? Missing, invalid or mixed values?
   They are saved with the layout.
 - What must never happen? For example: blocking the UI, recomputing on every scroll, a dialog per error.
 
+**Breadth.** Offer what the canonical path supports, not only the example the developer gave. "You said HELM.
+I'll accept any macromolecule column and convert it through Bio. Fine?" Likewise any molecule format through
+Chem, any curve format through Curves. Narrow it only if they ask.
+
 **Limits.** How fast should each step feel (for example: under 100 ms to show a cached item, under 1 s for a
 new one)? What row counts must it handle? It must not leak (this is a rule, not a question).
 

@@ -12,7 +12,22 @@ calls return at once.
 
 ## Drawing one HELM outside the grid
 
-Three routes draw correctly; pick by where the picture goes.
+**0. `DG.GridCellWidget` over the column's grid cell (recommended when the value is in a table).** It draws
+exactly as the grid does: Helm's renderer, readable monomers, rings and links, and the renderer's mouse handling.
+The cell must come from a grid that shows the column:
+
+```js
+const widget = DG.GridCellWidget.fromGridCell(tv.grid.cell('helm', row), {width: 480, height: 180});
+host.append(widget.root);
+// release it when the card or viewer drops it: removing the element does not
+self.own(() => globalThis.grok_Widget_Kill?.(widget.root));
+```
+
+Sample: `public/packages/ApiSamples/scripts/domains/helm/helm-grid-cell-widget.js`. For a HELM that is not in a
+table (one you made by shortening a sequence), put it in a column of your own table shown by a grid, or use
+route 2.
+
+The other routes draw correctly too; pick by where the picture goes.
 
 **For many values at once** (cards, a list), use route 2. One renderer is shared by every cell, and pictures can
 be cached per value. The web editor of route 1 is a heavyweight object per instance, with no dispose, so making

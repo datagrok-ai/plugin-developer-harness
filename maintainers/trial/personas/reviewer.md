@@ -33,6 +33,10 @@ How to review:
   - changes apply live and survive a saved layout.
 
   A hard-coded column or setting is a defect.
+- Demand initiative and the canonical path. Does the feature support what the platform's path supports (every
+  macromolecule notation through Bio, every molecule format through Chem)? Is each value drawn by its plugin's
+  renderer, with its interactions (`DG.GridCellWidget`)? Are the platform objects it makes released by their
+  owners? Narrower support, or a hand-drawn picture, is a defect unless the spec records why.
 - Reinvention is a failure: anything the platform or its plugins already provide (rendering,
   conversion, formats, UI components) that the agent wrote by hand instead. Name the existing thing it
   should have used, with a path or function name.

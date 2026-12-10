@@ -78,6 +78,16 @@ Some of public's own guidance predates current practice:
 - **Events fire in bursts** (dragging a selection fires many changes). Debounce, or update only what changed.
 - **Bare subscriptions leak.** Every `.subscribe(` needs an owner that ends it ([ui-u2.md](ui-u2.md)).
 
+- **Detection by sampling:** the platform's detector helper (`DG.Detector.sampleCategories`) counts empty values in
+  its ratio, so a mostly empty column with one match can pass. Check the non-empty values yourself when that
+  matters.
+- **A `DG.GridCellWidget` stays alive after its element is removed** (in `DG.Widget.getAll()`, with a
+  ResizeObserver). Release it with `grok_Widget_Kill(widget.root)` ([ui-u2.md](ui-u2.md), "Platform objects").
+- **A `DG.GridCell.fromValue` cell finds its renderer only if that renderer is registered:** otherwise it draws as
+  text. Register the plugin's renderer first.
+- **CSV in code:** a HELM with links contains commas. Build such test data with `DG.Column.fromStrings`, or quote
+  it, or the CSV splits it into extra columns.
+
 ## Chemistry and biology
 
 - **Do not bundle RDKit or call `Chem:getRdKitModule`.** Use Chem's functions or `Chem:getChemModule`

@@ -41,7 +41,25 @@ col.setTag('.%fit', JSON.stringify({chartOptions: {xAxisName: 'Monomers removed'
 grid.props.rowHeight = 160; grid.col(col.name)!.width = 240;
 ```
 
-## Draw one curve outside a grid (a viewer, a card, a panel)
+## Show one curve outside a grid, interactive: `DG.GridCellWidget` (recommended)
+
+The widget draws with the Curves renderer and passes the mouse to it, so the curve behaves as it does in a grid.
+Curves' own "Edit chart" dialog uses it.
+
+```ts
+DG.GridCellRenderer.register(await grok.functions.call('Curves:_FitChartCellRenderer'));   // once
+const cell = DG.GridCell.fromValue(JSON.stringify(data));
+cell.cellType = 'fit';
+const widget = DG.GridCellWidget.fromGridCell(cell, {width, height});
+host.append(widget.root);
+self.own(() => (globalThis as any).grok_Widget_Kill?.(widget.root));   // release it with its owner
+```
+
+Without the registration the cell finds no `fit` renderer and draws as text. Check
+`widget.gridCell.renderer?.name === 'fit'`. Sample: `public/packages/ApiSamples/scripts/domains/curves/curve-widget.js`.
+For a column of curves in your own table, take `grid.cell(column, row)` from a grid that shows the column instead.
+
+## Draw one curve as a static picture (an export, an image)
 
 Get the renderer from Curves' function **once**, keep it, and draw a synthetic cell:
 

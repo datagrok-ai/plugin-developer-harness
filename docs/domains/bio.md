@@ -150,6 +150,27 @@ Samples are in `public/packages/ApiSamples/scripts/domains/bio/`; the HELM ones 
 | Sequence space | `Bio:sequenceSpaceTopMenu({table, molecules, methodName: 'UMAP', similarityMetric: 'Hamming', plotEmbeddings: true})` | `sequence-space.js` |
 | Activity cliffs | `Bio:activityCliffs({table, molecules: <column>, activities, similarity, methodName, similarityMetric, preprocessingFunction})` | `sequence-activity-cliffs.js` |
 
+## Accept every notation
+
+Anything that needs HELM (or atoms, or monomers) accepts any `Macromolecule` column, not just HELM ones. Bio
+converts:
+
+```ts
+const sh = (await getSeqHelper()).getSeqHandler(col);   // script: await grok.functions.call('Bio:getSeqHelper')
+const helm = sh.getHelm(row);                          // any notation to HELM
+```
+
+- FASTA, separator and HELM are built into Bio.
+- BILN and custom notations are read by **notation provider** plugins:
+  `DG.Func.find({meta: {role: 'notationProviderConstructor'}})` lists the ones on the stand (SequenceTranslator
+  registers one). Without a provider, `getSeqHandler` throws `Unexpected units ...`. Catch it, and tell the user
+  which notation is not readable on this stand.
+- Never branch on `col.meta.units` to parse values yourself: the handler is the one place that knows every notation
+  and its tags (`separator`, `alphabet`).
+- Whole column: `sh.convert('helm')` gives a new column, not added to the table.
+
+Sample: `public/packages/ApiSamples/scripts/domains/bio/any-notation-to-helm.js`.
+
 ## FASTA files
 
 Bio opens and saves FASTA files. A plugin that reads a FASTA-like format can build on it:

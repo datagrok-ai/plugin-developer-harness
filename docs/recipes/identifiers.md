@@ -1,7 +1,7 @@
 # Identifiers
 
 An identifier is a value such as `CHEMBL1234` in a table cell. Datagrok recognises it by a regular expression and
-gives it a semantic type. Hovering it shows a tooltip or card, the context panel shows the record it stands for
+gives it a semantic type. Its handler draws a card, the context panel shows the record it stands for
 (with links to related records), and Search Everywhere finds it.
 
 ## On a database: `@datagrok-libraries/db-explorer` (preferred)
@@ -50,6 +50,12 @@ Register the detector and an object handler yourself:
 
 ## Traps
 
+- **An object handler's tooltip is not shown when hovering a grid cell** (Datagrok 1.27 to 1.28, checked with a
+  real mouse by two trials). It shows where the platform asks for it, such as the context panel and search
+  results. For a hover over cells, give the semantic type a cell renderer that shows the tooltip, as the
+  compound-IDs trial did, and record why in the plugin's notes.
+- **Moving the current cell from code does not change the context panel:** the panel follows the user's clicks.
+  Tests that check a panel click the cell (BDD) or call the panel function directly (package tests).
 - A regular expression that matches too much makes every matching string in every table an identifier. Anchor it,
   and test it against a column of ordinary values.
 - The UI a handler renders (cards, panels) is built with u2 and owned by what shows it (`host()` for a panel).

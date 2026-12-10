@@ -34,13 +34,18 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    renderers, viewers, the libraries in `public/libraries`, samples in `public/packages/ApiSamples/scripts`.
    Before writing any piece, find what does it ([docs/reuse.md](docs/reuse.md)) and write down what you will
    call, with the file or function that proves it exists. Write code only for what nothing provides, and
-   say why.
+   say why. **Use the canonical path, and its full breadth.** A value is drawn by its plugin's renderer (in a
+   `DG.GridCellWidget`, with the renderer's interactions), converted by its plugin's functions, and typed by the
+   platform's detectors. If that path handles a whole family (every macromolecule notation, every molecule format),
+   so does your feature. Supporting less needs a reason the developer agreed to.
 2. **Chemistry goes through the Chem plugin.** Call Chem's functions. Do not load RDKit, OpenChemLib or a wasm
    module yourself, and do not import Chem's internals. Chem chooses the engine behind them, and code that
    bypasses Chem breaks when that engine changes. See [docs/domains/chem.md](docs/domains/chem.md).
 3. **Sequences go through Bio, HELM through Helm.** Use `@datagrok-libraries/bio` (public) and the functions of
    the Bio, Helm, Peptides and SequenceTranslator plugins. Do not parse HELM or notations by hand, and do not
-   keep your own monomer tables. See [docs/domains/](docs/domains/README.md).
+   keep your own monomer tables. A feature that needs HELM accepts every macromolecule column: Bio's sequence
+   handler gives HELM for any notation, through notation providers for custom ones. See
+   [docs/domains/](docs/domains/README.md).
 4. **All UI is u2** (`@datagrok-libraries/u2`): components, inputs, forms, dialogs, lists, and every
    subscription owned by something that disposes it ([docs/ui-u2.md](docs/ui-u2.md)). Public's skills and
    older plugins show the pre-u2 `ui.*` API: take their registration and wiring, and build the UI with u2.
@@ -54,7 +59,9 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    `--release`, never another alias, never grok's default stand, unless the developer says so for this
    publish.
 7. **Nothing leaks, nothing is slow by accident.** A viewer or panel that opens and closes 20 times leaves
-   no listeners, timers, DOM nodes or workers behind. Heavy work is done once per value and cached, not
+   no listeners, timers, DOM nodes or workers behind. That includes the platform objects you make: a
+   `DG.GridCellWidget`, a viewer or a property grid made in code is released by its owner, because removing its
+   element does not release it ([docs/ui-u2.md](docs/ui-u2.md), "Platform objects"). Heavy work is done once per value and cached, not
    per render. See the checks in [docs/testing.md](docs/testing.md).
 8. **Ask, don't guess.** When intent, data or behavior is unclear, ask the developer: a few questions at a time,
    each with a recommended answer. Ask in the last message of your turn, then stop and wait. Questions in the

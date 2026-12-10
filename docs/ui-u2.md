@@ -68,11 +68,43 @@ the trade-off (new code to maintain). Never subclass or patch u2's internals.
 
 ## Drawing inside u2 controls
 
-Canvas drawing is not u2's job. A card draws with the platform's renderers onto a canvas or element the card
-owns: molecules through Chem ([domains/chem.md](domains/chem.md)), HELM through Helm
-([domains/helm.md](domains/helm.md)), curves through Curves ([domains/curves.md](domains/curves.md)). Draw
-only what is visible (a `VirtualGrid` or `VirtualList` cell renders when it is shown). Cache what is expensive
-per value, not per cell, and bound the cache.
+Canvas drawing is not u2's job, and not yours. A value is drawn by the renderer its plugin registered, through
+`DG.GridCellWidget`. That is the grid's own drawing, with the renderer's mouse handling, sized to the box you give:
+
+- **The value is in the table:** `DG.GridCellWidget.fromGridCell(grid.cell(column, row), {width, height})`. Take
+  the cell from a grid that shows the column (the table view's grid), so renderers that keep state on the column
+  (Helm's) work. Sample: `public/packages/ApiSamples/scripts/domains/helm/helm-grid-cell-widget.js`.
+- **The value is computed** (a curve you built): register the plugin's renderer once
+  (`DG.GridCellRenderer.register(await grok.functions.call('Curves:_FitChartCellRenderer'))`), then
+  `DG.GridCell.fromValue(value)` with `cellType` set. Sample:
+  `public/packages/ApiSamples/scripts/domains/curves/curve-widget.js`.
+- Check `widget.gridCell.renderer?.name` once: a cell whose renderer was not found falls back to `string`.
+
+Draw only what is visible: a `VirtualGrid` or `VirtualList` cell renders when it is shown. Cache what is
+expensive per value (a converted molecule, a computed curve), not per cell, and bound the cache. The domain
+guides say which renderer draws what: [domains/chem.md](domains/chem.md), [domains/helm.md](domains/helm.md),
+[domains/curves.md](domains/curves.md).
+
+## Platform objects: release what you make
+
+Platform objects you create in code are not owned by u2. Removing their element from the page does not release
+them. Measured on Datagrok 1.27 to 1.28: each `DG.GridCellWidget` whose element is removed stays in
+`DG.Widget.getAll()` and keeps a ResizeObserver. Release each one when its owner goes:
+
+```ts
+const widget = DG.GridCellWidget.fromGridCell(cell, {width, height});
+self.own(() => (globalThis as any).grok_Widget_Kill?.(widget.root));   // in the component or cell that shows it
+```
+
+`grok_Widget_Kill(root)` is the platform's kill-walk; u2 itself releases the platform's property grid the same way
+(`public/libraries/u2/src/dg/designer/look-grid.ts`). The JS API has no public wrapper for it yet. Likewise:
+- close viewers made in code with `viewer.close()`;
+- end every subscription through its owner;
+- for a cell that a virtual list recycles, release its widget when the cell's item changes, not only when the list
+  goes.
+
+The leak check in [testing.md](testing.md) counts `DG.Widget.getAll()` and ResizeObservers: run it with items
+scrolling in and out.
 
 ## Checks
 

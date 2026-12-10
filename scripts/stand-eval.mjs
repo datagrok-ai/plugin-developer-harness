@@ -4,11 +4,14 @@
 // Use it to try an API before writing code, to check what a plugin exposes on the stand, or to
 // probe a published plugin (open a view, read the DOM, time something).
 //
-//   node scripts/stand-eval.mjs <alias> <file.js> [--arg <text>] [--timeout 300] [--shot out.png] [--headed]
+//   node scripts/stand-eval.mjs <alias> <file.js> [--arg <text>] [--viewport 1000x700] [--timeout 300] [--shot out.png] [--headed]
 //        [--chrome <path to a Chrome or Chromium binary>]
 //
 // --arg is passed to the code as `arg` (a string; JSON.parse it for structured input). scripts/probes/ has
 // ready-made probes, for example `node scripts/stand-eval.mjs <alias> scripts/probes/functions.js --arg Bio`.
+// --hover "<css selector>[@fx,fy]" moves the real mouse over the first matching element after the code ran (at
+// fractions fx, fy of its box; the center by default) and waits a second, so --shot shows the tooltip and the
+// result reports its text.
 //
 // Login goes through `grok s token --host <alias>`, so it works for any stand the grok CLI can reach.
 // Console errors from the page go to stderr. --shot saves a screenshot after the code ran.
@@ -23,7 +26,7 @@ import {chromium} from 'playwright';
 function usage(message) {
   if (message)
     console.error(message);
-  console.error('usage: node scripts/stand-eval.mjs <alias> <file.js> [--arg <text>] [--timeout 300] [--shot out.png] [--headed] [--chrome <path>]');
+  console.error('usage: node scripts/stand-eval.mjs <alias> <file.js> [--arg <text>] [--hover <selector>[@fx,fy]] [--timeout 300] [--shot out.png] [--headed] [--chrome <path>]');
   process.exit(2);
 }
 
@@ -66,7 +69,8 @@ if (opts.chrome ?? process.env.DG_CHROME)
 const browser = await chromium.launch(launch);
 let exitCode = 0;
 try {
-  const context = await browser.newContext({viewport: {width: 1600, height: 1000}, deviceScaleFactor: 2});
+  const [vw, vh] = String(opts.viewport ?? '1600x1000').split('x').map(Number);
+  const context = await browser.newContext({viewport: {width: vw, height: vh}, deviceScaleFactor: 2});
   await context.addCookies([{name: 'auth', value: token, url: webRoot}]);
   const page = await context.newPage();
   page.on('console', (m) => {
@@ -86,7 +90,25 @@ try {
     const arg = ${JSON.stringify(opts.arg ?? null)};
     ${body}
   })()`);
-  console.log(JSON.stringify(result ?? null, null, 1));
+  let tooltip;
+  if (opts.hover) {
+    // "<selector>@fx,fy;fx,fy;..." hovers each position in turn; the last one stays for --shot
+    const [selector, at] = opts.hover.split('@');
+    const target = page.locator(selector).first();
+    const box = await target.boundingBox();
+    if (!box)
+      throw new Error(`--hover: nothing visible matches ${selector}`);
+    tooltip = [];
+    for (const pos of (at ?? '0.5,0.5').split(';')) {
+      const [fx, fy] = pos.split(',').map(Number);
+      await page.mouse.move(box.x + box.width * fx, box.y + box.height * fy, {steps: 5});
+      await page.waitForTimeout(Number(opts["hover-wait"] ?? 1500));
+      const shown = await page.evaluate(() => [...document.querySelectorAll('.d4-tooltip')]
+        .filter((e) => e.offsetParent !== null).map((e) => e.innerText.slice(0, 300)));
+      tooltip.push({at: pos, shown});
+    }
+  }
+  console.log(JSON.stringify(opts.hover ? {result: result ?? null, tooltip} : result ?? null, null, 1));
   if (opts.shot)
     await page.screenshot({path: opts.shot});
 } catch (e) {

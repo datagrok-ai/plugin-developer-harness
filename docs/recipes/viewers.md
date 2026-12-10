@@ -101,10 +101,14 @@ current), as with every built-in viewer. Do this whether or not the request ment
 
 ## Drawing on cards
 
-- **Molecules:** `Chem:canvasMol` onto a canvas the card owns (`public/packages/Datagrid/src/cards/structure.ts`,
-  [../domains/chem.md](../domains/chem.md)).
-- **HELM and sequences:** through Helm and Bio ([../domains/helm.md](../domains/helm.md)).
-- **Curves:** the Curves renderer onto a canvas ([../domains/curves.md](../domains/curves.md)).
+- **Any value a renderer draws** (molecule, HELM, sequence, curve) goes in a `DG.GridCellWidget`: the grid's own
+  drawing, with the renderer's mouse handling. Use the table grid's cell when the value is in the table, or a
+  registered renderer for a computed value ([../ui-u2.md](../ui-u2.md), "Drawing inside u2 controls"). Release each
+  widget with its card.
+- `Chem:canvasMol` onto a canvas (`public/packages/Datagrid/src/cards/structure.ts`) suits static pictures and
+  exports.
+- Guides: [../domains/chem.md](../domains/chem.md), [../domains/helm.md](../domains/helm.md),
+  [../domains/curves.md](../domains/curves.md).
 
 For a canvas, size it for `window.devicePixelRatio` and scale the context, or drawings look blurred. Cache what is
 expensive per value (a converted molecule, a computed curve) in a bounded map owned by the viewer's scope, so

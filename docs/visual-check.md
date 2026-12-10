@@ -17,6 +17,9 @@ renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
   A fixed height that clips the bottom (an axis, a button) is a defect. Make a viewer narrow with
   `grok.shell.tv.dockManager.dock(viewer, 'right', null, '', 0.2)`, or by setting `viewer.root.style.width`
   in a probe.
+- **Panels and tooltips:** the context panel is narrow by default and the user widens it. Draw at the size you
+  get, redraw on resize (do not scale a picture with CSS), and make a status line ("Unknown compound") read as a
+  status, not as a value row. A tooltip fits its content without scrolling.
 - **Changes while it is shown:** grow and shrink the selection, change the current row, edit a value, change each
   property, with items already on screen. Items that stay visible must update (labels, counts, highlights), not
   only the ones that scroll in.
