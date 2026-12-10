@@ -140,7 +140,7 @@ if (process.platform === 'darwin' && !opts['no-sandbox']) {
   // Claude opens its temp root itself: deny the other projects' folders in it, not the root
   const otherTmp = fs.existsSync(tmp) ? fs.readdirSync(tmp).filter((d) => !d.startsWith(slug(out)))
     .map((d) => path.join(tmp, d)) : [];
-  const denied = [`${h}/Desktop`, `${h}/Documents`, `${h}/Downloads`, `${h}/.grok`, `${h}/.grok-core`, `${h}/.codex`,
+  const denied = [`${h}/Desktop`, `${h}/Documents`, `${h}/Downloads`, `${h}/.Trash`, `${h}/.grok`, `${h}/.grok-core`, `${h}/.codex`,
     `${h}/.copilot`, `${h}/.ssh`, `${h}/.claude/projects`, ...otherTmp,
     ...String(opts.deny && opts.deny !== true ? opts.deny : '').split(',').filter((d) => d).map((d) => path.resolve(d))];
   const files = [`${h}/.npmrc`, `${h}/.zsh_history`, `${h}/.bash_history`];
