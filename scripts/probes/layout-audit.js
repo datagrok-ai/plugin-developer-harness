@@ -23,19 +23,20 @@ const describe = (el) => {
 };
 const all = [root, ...root.querySelectorAll('*')].filter(visible);
 const rootBox = root.getBoundingClientRect();
-const found = {cutOffText: [], clippedByContainer: [], outsideRoot: [], overlappingSiblings: [], tooSmallToClick: [],
+const found = {cutOffText: [], ellipsized: [], clippedByContainer: [], outsideRoot: [], overlappingSiblings: [], tooSmallToClick: [],
   brokenImages: [], emptyIcons: [], hardCodedColors: []};
-// the box an element can be seen in: the viewport, cut by every ancestor (above the root too) that hides overflow
-// (hidden or clip; a scroller lets the user reach what is outside it)
+// the box an element can be seen in: the viewport, cut by every ancestor (above the root too) that does not show its
+// overflow. Sideways, a scroller counts too: text the user must scroll a panel sideways to read is cut off for them
+// (a context panel scrolls); up and down, only hidden or clip do.
 function visibleBox(el) {
   let box = {left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight};
   for (let a = el.parentElement; a; a = a.parentElement) {
     const st = getComputedStyle(a);
-    if (['hidden', 'clip'].includes(st.overflowX) || ['hidden', 'clip'].includes(st.overflowY)) {
-      const r = a.getBoundingClientRect();
-      box = {left: Math.max(box.left, r.left), top: Math.max(box.top, r.top),
-        right: Math.min(box.right, r.right), bottom: Math.min(box.bottom, r.bottom)};
-    }
+    const r = a.getBoundingClientRect();
+    if (st.overflowX !== 'visible')
+      box = {...box, left: Math.max(box.left, r.left), right: Math.min(box.right, r.right)};
+    if (['hidden', 'clip'].includes(st.overflowY))
+      box = {...box, top: Math.max(box.top, r.top), bottom: Math.min(box.bottom, r.bottom)};
   }
   return box;
 }
@@ -51,13 +52,27 @@ for (const el of all) {
   // text clipped by its own box without a tooltip to read it
   const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
   if (hasText && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) &&
-      ['hidden', 'clip'].includes(s.overflowX) && !el.title)
-    found.cutOffText.push(describe(el));
+      ['hidden', 'clip'].includes(s.overflowX)) {
+    // an ellipsis is truncation on purpose: it needs a way to read the whole text (a title or a u2 tooltip)
+    if (s.textOverflow === 'ellipsis')
+      found.ellipsized.push({...describe(el), note: 'ends in an ellipsis: check that hovering shows the whole text'});
+    else if (!el.title)
+      found.cutOffText.push(describe(el));
+  }
   // text that runs past what the user can see (a narrow panel, a scroller), whatever box it is in
   if (hasText) {
     const vb = visibleBox(el);
-    if (r.right > vb.right + 1 && r.left < vb.right)
-      found.clippedByContainer.push({...describe(el), hiddenPx: Math.round(r.right - vb.right)});
+    if (r.right > vb.right + 1 && r.left < vb.right) {
+      // the ancestor that cuts it: one ending its text in an ellipsis truncates on purpose
+      let cutter = el.parentElement;
+      while (cutter && !(getComputedStyle(cutter).overflowX !== 'visible' &&
+          cutter.getBoundingClientRect().right < r.right - 1))
+        cutter = cutter.parentElement;
+      if (cutter && getComputedStyle(cutter).textOverflow === 'ellipsis')
+        found.ellipsized.push({...describe(cutter), note: 'ends in an ellipsis: check that hovering shows the whole text'});
+      else
+        found.clippedByContainer.push({...describe(el), hiddenPx: Math.round(r.right - vb.right)});
+    }
   }
   // sticking out of the UI's root (and not inside a scroller that clips it)
   if (el !== root && (r.right > rootBox.right + 1 || r.bottom > rootBox.bottom + 1 || r.left < rootBox.left - 1) &&

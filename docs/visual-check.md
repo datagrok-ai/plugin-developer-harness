@@ -64,7 +64,8 @@ node scripts/stand-eval.mjs <alias> /tmp/probe-and-audit.js --arg '{"selector": 
 
 It reports:
 - text cut off without a tooltip, and text running past the panel or scroller it is in (`clippedByContainer`,
-  which also flags a root wider than its panel);
+  which also flags a root wider than its panel). Truncation that ends in an ellipsis is listed apart (`ellipsized`):
+  intended, as long as hovering shows the whole text;
 - elements outside the root;
 - overlapping siblings;
 - click targets under 16 px;
