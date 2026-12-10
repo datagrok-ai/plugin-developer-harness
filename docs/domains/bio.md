@@ -188,10 +188,13 @@ reuses it instead of computing highlights itself:
   in `public/libraries/bio/src/monomer-works/monomer-hover.ts`, and the substructure providers in
   `@datagrok-libraries/chem-meta` (`addSubstructProvider`, `setMonomerHover`). Monomer maps come from Bio's
   assembler per row, on demand.
-- The link connects two columns of one table, as the grid shows them. Outside the grid (cards, panels), draw both
-  values with `DG.GridCellWidget` over cells of those linked columns, so the renderers' hover handling and the
-  provider apply. Confirm on the stand that hovering a monomer highlights the atoms: a real mouse
-  (`stand-eval --hover`) or a BDD scenario, plus screenshots.
+- **The link works inside one grid.** `execMonomerHoverLinks` finds the molecule column in the hovered sequence
+  cell's own grid (`seqGridCell.grid.col(molCol.name)`), so the hover reaches the molecule only when both columns
+  are in the same `DG.Grid`. A `DG.GridCellWidget` over one cell does not carry the hover to another widget.
+  Outside the table view (cards, panels), keep the sequence and its linked molecule as two columns of one small
+  `DG.Grid` of your own (made by `Bio:toAtomicLevelColumn` with `highlight: true` over your own table), and show
+  that grid. Found by the HELM highlighting trial; confirm on the stand with a real mouse (`stand-eval --hover`) or
+  a BDD scenario, plus screenshots.
 
 ## FASTA files
 
