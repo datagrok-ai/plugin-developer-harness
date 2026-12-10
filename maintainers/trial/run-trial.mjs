@@ -178,7 +178,8 @@ function runAgent(name, cwd, sessionId, isFirst, prompt, appendSystem) {
 const DEVELOPER_SYSTEM = fs.readFileSync(path.join(here, 'personas', 'developer.md'), 'utf8');
 const REVIEWER_SYSTEM = fs.readFileSync(path.join(here, 'personas', 'reviewer.md'), 'utf8');
 const HARNESS_NOTE = 'The developer you work for reaches you only through these messages: you cannot ask them with ' +
-  'a question tool. When you need answers, ask in your reply and end your turn. They are not watching your tool calls.';
+  'a question tool. They see only the LAST message of each of your turns, not your tool calls or earlier messages: ' +
+  'put everything they need (questions, results, decisions) in that last message, then end your turn.';
 
 const dev = {id: crypto.randomUUID(), first: true};
 const harness = {id: crypto.randomUUID(), first: true};

@@ -57,8 +57,9 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    no listeners, timers, DOM nodes or workers behind. Heavy work is done once per value and cached, not
    per render. See the checks in [docs/testing.md](docs/testing.md).
 8. **Ask, don't guess.** When intent, data or behavior is unclear, ask the developer: a few questions at a time,
-   each with a recommended answer. If you cannot ask interactively, write the questions as a numbered list,
-   end your turn and wait.
+   each with a recommended answer. Ask in the last message of your turn, then stop and wait. Questions in the
+   middle of a long turn get lost under what follows. If you cannot ask interactively, write the questions as a
+   numbered list.
 9. **public/ and help/ are read-only references.** Do not edit, commit or build in them. If you find a bug
    there, tell the developer and work around it in the plugin, saying where.
 10. **Secrets stay out.** Keys live in `~/.grok/config.yaml` and the stand's credentials store, never in code,
