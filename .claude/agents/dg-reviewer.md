@@ -37,7 +37,15 @@ and `bdd/`).
    - `node scripts/plugin-test.mjs <alias> <plugin> --skip-build --skip-publish`;
    - `node scripts/plugin-bdd.mjs <alias> <plugin> run --reporter=list`.
 
-   Also try the edge cases the spec lists: empty, invalid, no current row, many rows.
+   Also try, on the stand, the edge cases the spec lists (empty, invalid, no current row, many rows), and the edge
+   inputs it does not:
+   - leading zeros and other number-like codes;
+   - names differing only in case;
+   - separators and line breaks inside values;
+   - Unicode, very long values;
+   - the last record of a file.
+
+   Reading the code is not enough.
 6. **Options.** For a viewer, open its properties on the stand, and check:
    - every column it reads can be chosen, limited to fitting columns, and defaults to the best match (try a table
      with two candidate columns, and one with none);

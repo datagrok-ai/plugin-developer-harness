@@ -34,6 +34,13 @@ Public skills: **create-file-viewer**. Help: `help/develop/how-to/files/create-c
   `DG.Utils.download(name, bytes)`. The description becomes the menu text in the export menu.
 - A molecule or sequence format: get the values in the needed notation through Chem or Bio
   ([../domains/](../domains/README.md)). Never convert by hand.
+- **Exporter edge cases to test**, each as a save, reopen and compare round trip:
+  - missing values;
+  - separators, quotes and line breaks inside values;
+  - leading zeros and other number-like text;
+  - column names differing only in case, or with spaces and symbols;
+  - very long values, Unicode;
+  - an empty table, a filtered table (does it save all rows or the filtered ones? Decide and say).
 
 ## Traps
 
@@ -45,6 +52,10 @@ Public skills: **create-file-viewer**. Help: `help/develop/how-to/files/create-c
 - **Reused parsers have edge cases.** Test them with your format's: no final newline, `\r\n` line ends, empty
   records, huge lines ([../domains/bio.md](../domains/bio.md) has one for FASTA).
 - Read big files as bytes and parse in chunks or a worker. Do not make one string of a 1 GB file.
-- Give an importer's tables a name (`df.name`) and set column semantic types and units.
+- Leave the table's name to the platform: it names an importer's table after the file. Set the columns' semantic
+  types and units yourself.
+- **Keep codes as text.** Convert a column to numbers only when every value is a plain number. Values like `007`,
+  `+5`, `1e3` used as codes, or IDs made of digits must round-trip unchanged: a lab's batch `007` saved back as `7`
+  is data loss.
 - BDD: `public/packages/Jmp/bdd/features/preview.feature` and `public/packages/Dendrogram/bdd/features/files/` test
   file previews through the UI.

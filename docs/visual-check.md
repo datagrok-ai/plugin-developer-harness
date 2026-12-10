@@ -61,7 +61,9 @@ It reports:
 - inline hard-coded colors;
 - the fonts used, against the platform's.
 
-Fix each finding or say why it is right. An empty report is not a pass on its own: read the screenshot.
+Fix each finding or say why it is right. The audit also measures the platform's and u2's own chrome inside your
+root (a dialog's small close icon, for example): judge only the elements your plugin made. An empty report is not
+a pass on its own: read the screenshot.
 
 To check a specific alignment, measure it:
 `el.getBoundingClientRect()` for the two boxes that should line up, and `getComputedStyle(el)` for the rule that
