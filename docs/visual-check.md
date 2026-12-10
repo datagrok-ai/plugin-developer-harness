@@ -17,6 +17,9 @@ renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
   A fixed height that clips the bottom (an axis, a button) is a defect. Make a viewer narrow with
   `grok.shell.tv.dockManager.dock(viewer, 'right', null, '', 0.2)`, or by setting `viewer.root.style.width`
   in a probe.
+- **Changes while it is shown:** grow and shrink the selection, change the current row, edit a value, change each
+  property, with items already on screen. Items that stay visible must update (labels, counts, highlights), not
+  only the ones that scroll in.
 - **Beside the platform's own UI:** the same view with a built-in viewer, or the grid, next to yours. Yours should
   not stand out.
 

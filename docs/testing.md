@@ -43,6 +43,7 @@ node scripts/plugin-test.mjs <alias> <plugin folder> --skip-build --skip-publish
 ```
 
 The wrapper runs `grok test --host <alias> --skip-node` with Playwright's Chromium as Puppeteer's browser.
+Without `--skip-build --skip-publish`, it builds and publishes (debug) first.
 If that browser fails to start ("Session closed", "Target closed"), which happens in containers and sandboxes where
 Chrome's own sandbox cannot run, add `--chrome-no-sandbox`. If `grok test` still cannot run, run the published
 plugin's tests inside a stand page:
@@ -147,7 +148,8 @@ It adds and closes the viewer 20 times, after one warm-up, beside a baseline vie
 - DOM nodes grow no more than the baseline's.
 
 A platform-side fact to subtract (Datagrok 1.27 to 1.28): every closed JsViewer stays in `DG.Widget.getAll()` (+1 per
-close) with about 30 DOM nodes and listeners. That is not your plugin's leak. To tell the two apart, compare with
+close) with about 30 DOM nodes, one `copy` listener and two ResizeObservers, all added by the platform. The
+probe's `pageLeftovers` lists listeners and observers by where they were added. That is not your plugin's leak. To tell the two apart, compare with
 another JsViewer, for example `"baseline": "Datagrid"` when that plugin is installed. For a panel or app, write the
 same loop: open it, close it, count.
 
@@ -162,7 +164,9 @@ await new Promise((r) => { const s = viewer.onRendered?.subscribe(() => { s.unsu
 return {ms: performance.now() - t0};
 ```
 
-Measure the first time (cold) and again (cached), with the spec's data sizes. Measure scrolling through many items
+Measure the first time (cold) and again (cached), with the spec's data sizes. A headless browser paints only about
+every 50 ms, so it cannot time anything shorter than a frame through painting. Time the synchronous work itself
+(`performance.now()` around the build), and use `--headed` in `stand-eval` for frame timing. Measure scrolling through many items
 too. Record the numbers in `NOTES.md`, and compare them with the limits in `SPEC.md`.
 
 ## After the work

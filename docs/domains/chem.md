@@ -43,6 +43,10 @@ what Chem does is in `help/datagrok/solutions/domains/chem/`.
 
 ## The chemical engine rule
 
+Prefer a Chem function for every value it offers (`Chem:getProperties` and the others). Use the engine module only
+for what no function gives, for example a monoisotopic mass (`get_descriptors()`'s `exactmw`). Say so in the
+plugin's notes, since that code depends on the engine's API.
+
 **Never bundle or load RDKit (`@rdkit/rdkit`, `RDKit_minimal.js`) or another chemistry wasm, and never call
 `Chem:getRdKitModule`.** For whole operations call Chem's functions. For molecule-level work, get Chem's engine:
 

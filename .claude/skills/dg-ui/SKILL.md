@@ -38,6 +38,8 @@ description: Build Datagrok plugin UI with u2 (@datagrok-libraries/u2), the only
 
    Then run the leak check in [docs/testing.md](../../../docs/testing.md).
 
-When u2 lacks what you need, say so to the developer, naming the component and the job. Build the closest
-shape from u2's entry points in the plugin. Never import u2's internal paths, style `.u2-*` classes, or
-subclass a control to reach its internals.
+When u2 lacks what you need, say so to the developer at intake, naming the component and the job, and recommend
+the closest u2 component (for a sideways strip: `VirtualGrid` or `VirtualList`). Build something of your own only
+if the developer chooses it after hearing the cost: new code to maintain, and never a hand-written virtualizer
+without that choice. Never import u2's internal paths, style `.u2-*` classes, or subclass a control to reach its
+internals.
