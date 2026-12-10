@@ -99,6 +99,23 @@ current), as with every built-in viewer. Do this whether or not the request ment
   a computed curve) in a bounded cache keyed by the value. Create renderers and editors once per viewer, never per
   cell.
 
+## Cards: layout defaults
+
+A viewer of cards (Datagrid is one) is judged by how well it uses the space:
+- **Size each part for its content, then fit the viewer.** A drawing must stay as readable as the grid draws the
+  same value. For HELM that is about 25 px per monomer, and a long chain wraps or scrolls inside its box rather than
+  shrinking to unreadable. Give the card a height that fits a half-height viewer, by scaling parts or hiding them by
+  a property, and offer "fit to viewer height".
+- **Fill the width:** stretch the cells across the row (`VirtualGrid` stretches by default), or center the row. No
+  wide empty gutters.
+- **Messages are one compact line in the part they concern** ("Empty sequence", "Unknown monomer X"), not a grey
+  box the height of the card.
+- **Properties for the limits:** maximum cards, card width and height (or "fit"), and each part's options.
+- **Caches belong to the viewer, not to a card.** A computation shared by cards (a converted molecule, a curve)
+  is owned by the viewer's scope and lives until the viewer detaches. A card only waits for it. A computation owned
+  by the first card that asked is cancelled when that card is recycled (a resize, a scroll, a property change), and
+  every other card then shows the cancellation.
+
 ## Drawing on cards
 
 - **Any value a renderer draws** (molecule, HELM, sequence, curve) goes in a `DG.GridCellWidget`: the grid's own

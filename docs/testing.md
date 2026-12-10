@@ -92,6 +92,9 @@ steps for viewers: properties, readings, hit areas. Without it they do not exist
 - Open data with steps such as `user opens iris dataset`. Datasets differ per stand, so check the values on yours.
 - A viewer added through the UI: `the toolbox pane is shown`, then `user clicks on "<Viewer name>" icon in toolbox`.
   The viewer needs `meta: {toolbox: 'true'}` (or `toolbox: true` in its decorator).
+- Check what is drawn, not only the viewer's numbers. A status reading says what the code thinks it shows, and a
+  bug can draw a message where a curve should be. Read the text and parts in the cards (element and part
+  phrases), and add scenarios for a narrow viewer and a resize.
 - Read what your viewer shows through its status provider (`addStatusProvider`):
   `the "items" reading of <Viewer name> viewer should be 150`.
 - `user makes row N of table "x" current` counts rows from 1.

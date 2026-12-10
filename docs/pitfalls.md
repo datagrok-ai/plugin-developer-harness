@@ -81,6 +81,8 @@ Some of public's own guidance predates current practice:
 - **`grok.shell.o = x` freezes the context panel for about a second** (`setCurrentObject(x, true)`), so a second
   change soon after is dropped. To show objects in the panel one after another, use
   `grok.shell.setCurrentObject(x, false, true)`.
+- **A shared computation owned by its first caller dies with it.** If cards share a cached promise, the cache and
+  the work belong to the viewer's scope. A card's own `task` only awaits it.
 - **Detection by sampling:** the platform's detector helper (`DG.Detector.sampleCategories`) counts empty values in
   its ratio, so a mostly empty column with one match can pass. Check the non-empty values yourself when that
   matters.

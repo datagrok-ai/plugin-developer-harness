@@ -34,6 +34,10 @@ Take a screenshot when the UI says it is drawn, not after a fixed sleep. Wait fo
 `isRenderPending === false`, or `onRendered`. The first time a plugin loads on a page takes seconds, and a shot
 taken too early shows a blank area that looks like a bug.
 
+Compare each drawing with the grid's own drawing of the same value: it must be at least as readable (monomer
+labels, atom labels, tick labels). After a resize or a property change, take the shots again: cards rebuilt by a
+resize are where caching and cancellation bugs show.
+
 ## What to look at
 
 | Look at | Right | Wrong |

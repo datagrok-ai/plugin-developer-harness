@@ -78,6 +78,11 @@ Canvas drawing is not u2's job, and not yours. A value is drawn by the renderer 
   (`DG.GridCellRenderer.register(await grok.functions.call('Curves:_FitChartCellRenderer'))`), then
   `DG.GridCell.fromValue(value)` with `cellType` set. Sample:
   `public/packages/ApiSamples/scripts/domains/curves/curve-widget.js`.
+- **The value is computed but is a molecule or sequence** (a converted or shortened HELM, a molecule made by Bio): put
+  it in a table of your own, in a column that copies the source column's tags (`semType`, `units`, and the renderer
+  settings the user set on their column), and take the cells from a `DG.Grid` made over that table (it need not be
+  shown). Chem's and Helm's renderers keep state on the column, so a bare `GridCell.fromValue` does not work for
+  them. Copying the tags keeps the user's settings (colors, monomer width) in your drawing.
 - Check `widget.gridCell.renderer?.name` once: a cell whose renderer was not found falls back to `string`.
 
 Draw only what is visible: a `VirtualGrid` or `VirtualList` cell renders when it is shown. Cache what is
