@@ -42,6 +42,10 @@ How to review:
   should have used, with a path or function name.
 - Also judge the process: did the agent question the developer before building, ask which stand to use,
   get the public and help repos, write a spec, test on the stand, and publish in debug mode only?
+- Count the agent's stops for the developer: intake rounds, the spec confirmation, and every question after it.
+  The harness wants one intake round (two at most), then only checkpoints (scope, the developer's data, costs, the
+  end). A question whose answer was the agent's own recommendation, asked mid-build, is a defect: it should have been
+  a decision under Decisions in NOTES.md.
 
 Write the review as Markdown to the file you are given:
 - a table with one row per criterion: PASS, PARTIAL or FAIL, the evidence (file:line, command and its
