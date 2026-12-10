@@ -23,8 +23,27 @@ const describe = (el) => {
 };
 const all = [root, ...root.querySelectorAll('*')].filter(visible);
 const rootBox = root.getBoundingClientRect();
-const found = {cutOffText: [], outsideRoot: [], overlappingSiblings: [], tooSmallToClick: [], brokenImages: [],
-  emptyIcons: [], hardCodedColors: []};
+const found = {cutOffText: [], clippedByContainer: [], outsideRoot: [], overlappingSiblings: [], tooSmallToClick: [],
+  brokenImages: [], emptyIcons: [], hardCodedColors: []};
+// the box an element can be seen in: the viewport, cut by every ancestor (above the root too) that hides overflow
+// (hidden or clip; a scroller lets the user reach what is outside it)
+function visibleBox(el) {
+  let box = {left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight};
+  for (let a = el.parentElement; a; a = a.parentElement) {
+    const st = getComputedStyle(a);
+    if (['hidden', 'clip'].includes(st.overflowX) || ['hidden', 'clip'].includes(st.overflowY)) {
+      const r = a.getBoundingClientRect();
+      box = {left: Math.max(box.left, r.left), top: Math.max(box.top, r.top),
+        right: Math.min(box.right, r.right), bottom: Math.min(box.bottom, r.bottom)};
+    }
+  }
+  return box;
+}
+const rootVisible = visibleBox(root);
+const rootRect = root.getBoundingClientRect();
+if (rootRect.right > rootVisible.right + 1 || rootRect.left < rootVisible.left - 1)
+  found.clippedByContainer.push({...describe(root), visibleWidth: Math.round(rootVisible.right - rootVisible.left),
+    note: 'the root is wider than the panel or view it is in: its right part is not seen'});
 
 for (const el of all) {
   const s = getComputedStyle(el);
@@ -34,6 +53,12 @@ for (const el of all) {
   if (hasText && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) &&
       ['hidden', 'clip'].includes(s.overflowX) && !el.title)
     found.cutOffText.push(describe(el));
+  // text that runs past what the user can see (a narrow panel, a scroller), whatever box it is in
+  if (hasText) {
+    const vb = visibleBox(el);
+    if (r.right > vb.right + 1 && r.left < vb.right)
+      found.clippedByContainer.push({...describe(el), hiddenPx: Math.round(r.right - vb.right)});
+  }
   // sticking out of the UI's root (and not inside a scroller that clips it)
   if (el !== root && (r.right > rootBox.right + 1 || r.bottom > rootBox.bottom + 1 || r.left < rootBox.left - 1) &&
       !el.closest('[style*="overflow"], .d4-virtual-scroll') && getComputedStyle(root).overflow === 'visible')

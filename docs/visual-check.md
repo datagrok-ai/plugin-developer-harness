@@ -9,7 +9,8 @@ built on screenshots, and measure what the eye might miss.
 For each piece of UI, take screenshots on the stand with `scripts/stand-eval.mjs ... --shot <png>`. The script
 renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
 
-- **The main state**, with realistic data: long names, long sequences, big and small numbers.
+- **The main state**, with the worst real data: the longest names, IDs and sequences the data has, and big and small
+  numbers. Short values hide every overflow.
 - **The edge states the spec lists:** empty, no current row, an invalid value, one item, many items. Include the
   case where the items do not fit and must scroll.
 - **Sizes:** the viewer docked narrow (about 300 px) and wide, and **short**: docked beside or under a built-in viewer
@@ -58,7 +59,8 @@ node scripts/stand-eval.mjs <alias> /tmp/probe-and-audit.js --arg '{"selector": 
 ```
 
 It reports:
-- text cut off without a tooltip;
+- text cut off without a tooltip, and text running past the panel or scroller it is in (`clippedByContainer`,
+  which also flags a root wider than its panel);
 - elements outside the root;
 - overlapping siblings;
 - click targets under 16 px;
