@@ -21,7 +21,13 @@ says where to look in them, what to reuse, how to ask, and how to test. Read it 
 
 ## Paths
 
-`public/` and `help/` in this folder link to the developer's clones. Chem, Bio, Helm, Peptides and
+**The harness root** is the folder holding this file. Every path in the harness (`docs/`, `scripts/`, `public/`,
+`help/`, `.claude/skills/`) is relative to it. A project can use the harness without working inside it
+(`node scripts/setup.mjs attach --project <dir>`). There the harness root is `.datagrok-harness/`: read
+`.datagrok-harness/docs/reuse.md`, run `node .datagrok-harness/scripts/stand.mjs list`. The plugin you work on is
+then the project itself.
+
+`public/` and `help/` in the harness root link to the developer's clones. Chem, Bio, Helm, Peptides and
 SequenceTranslator are not in public: their source is private, they are installed on stands, and
 [docs/domains/](docs/domains/README.md) describes how to use them. Every `public/...` and `help/...`
 path in this harness resolves from here, and so does Read and Grep on them. Paths inside public's own

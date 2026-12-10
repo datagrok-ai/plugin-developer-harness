@@ -26,6 +26,11 @@ grok login https://your-datagrok/    # once per server; or `grok config add`
 claude                               # then describe what you want to build
 ```
 
+To use it from your own plugin's folder instead, run once:
+`node <path to the harness>/scripts/setup.mjs attach --project <your plugin folder>`. It adds a link, an import in
+your CLAUDE.md and the skills; all of them are listed in your `.gitignore`, and `detach` removes them. With `--user`
+instead of `--project`, the harness applies in every project you open.
+
 On the first run the agent asks where your clones of public and help are, or clones them for you. It also
 asks which server to test on. It saves the answers in `local/` (not committed). Before writing code it asks
 about what you want built and how it should behave, then writes a short spec for you to confirm.

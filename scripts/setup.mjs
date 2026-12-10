@@ -11,6 +11,10 @@
 //   node scripts/setup.mjs pull                        bring both clones to the latest master
 //   node scripts/setup.mjs set --stand <alias> [--workspace <dir>]
 //   node scripts/setup.mjs skills                      link the public skills listed in scripts/public-skills.json
+//   node scripts/setup.mjs attach --project <dir>      use the harness from a project of your own: a link to the
+//                                                      harness, an import in the project's CLAUDE.md, the skills
+//   node scripts/setup.mjs attach --user               the same for every project of this user (~/.claude)
+//   node scripts/setup.mjs detach --project <dir> | --user
 
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -152,6 +156,86 @@ function linkSkills() {
   return {linked, missing};
 }
 
+const MARK_START = '<!-- datagrok-plugin-harness -->';
+const MARK_END = '<!-- /datagrok-plugin-harness -->';
+
+/** The skill folders to expose: the harness's own (dg-*) and the linked public ones. */
+function skillDirs() {
+  const dir = path.join(root, '.claude', 'skills');
+  return fs.readdirSync(dir, {withFileTypes: true}).filter((e) => !e.name.startsWith('.'))
+    .map((e) => ({name: e.name, target: fs.realpathSync(path.join(dir, e.name))}))
+    .filter((e) => fs.existsSync(path.join(e.target, 'SKILL.md')));
+}
+
+function writeBlock(file, block) {
+  const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const re = new RegExp(`\\n?${MARK_START}[\\s\\S]*?${MARK_END}\\n?`);
+  const rest = text.replace(re, '\n').trimEnd();
+  fs.writeFileSync(file, block ? `${rest ? rest + '\n\n' : ''}${MARK_START}\n${block}\n${MARK_END}\n` : rest + '\n');
+}
+
+function link(target, at) {
+  try {
+    fs.unlinkSync(at);
+  } catch {}
+  fs.symlinkSync(target, at, process.platform === 'win32' ? 'junction' : 'dir');
+}
+
+/** Makes the harness usable from a project (or from every project): Claude Code reads the project's CLAUDE.md and
+ * .claude/skills, so the harness's CLAUDE.md is imported there and its skills are linked there. */
+function attach(opts, remove = false) {
+  const user = Boolean(opts.user);
+  if (!user && typeof opts.project !== 'string')
+    throw new Error('attach needs --project <dir> or --user');
+  const base = user ? path.join(os.homedir(), '.claude') : expand(opts.project);
+  const claudeMd = path.join(base, 'CLAUDE.md');
+  const skills = path.join(base, user ? 'skills' : path.join('.claude', 'skills'));
+  const harnessLink = user ? root : path.join(base, '.datagrok-harness');
+  const done = {claudeMd, skills: [], harness: harnessLink};
+  fs.mkdirSync(skills, {recursive: true});
+  for (const {name, target} of skillDirs()) {
+    const at = path.join(skills, name);
+    if (remove) {
+      try {
+        if (fs.lstatSync(at).isSymbolicLink())
+          fs.unlinkSync(at);
+      } catch {}
+    } else {
+      if (fs.existsSync(at) && !fs.lstatSync(at).isSymbolicLink())
+        continue; // the project's own skill of that name wins
+      link(target, at);
+      done.skills.push(name);
+    }
+  }
+  if (!user) {
+    if (remove) {
+      try {
+        fs.unlinkSync(harnessLink);
+      } catch {}
+    } else
+      link(root, harnessLink);
+    // the links are this machine's: keep them out of the project's git
+    const ignore = path.join(base, '.gitignore');
+    writeBlock(ignore, remove ? null : ['/.datagrok-harness', ...skillDirs().map((d) => `/.claude/skills/${d.name}`)].join('\n'));
+  }
+  const importPath = user ? root : '.datagrok-harness';
+  writeBlock(claudeMd, remove ? null : [
+    '# Datagrok plugin development',
+    `This project uses the Datagrok plugin developer harness at \`${importPath}\` (the harness root): read and follow it.`,
+    'Paths in the harness are relative to the harness root; run its scripts as `node <harness root>/scripts/...`.',
+    `@${importPath}/CLAUDE.md`,
+  ].join('\n'));
+  const agents = path.join(base, 'AGENTS.md');
+  if (!user && (remove ? fs.existsSync(agents) : true))
+    writeBlock(agents, remove ? null : `Datagrok plugin development: read \`${importPath}/AGENTS.md\` and follow it.`);
+  if (!remove && !user) {
+    const config = readConfig();
+    config.workspace ??= base;
+    writeConfig(config);
+  }
+  return remove ? {detached: base} : done;
+}
+
 function tools() {
   const node = process.versions.node;
   const grok = tryRun('grok', ['--version']);
@@ -241,8 +325,12 @@ try {
     result = status();
   } else if (command === 'skills')
     result = linkSkills();
+  else if (command === 'attach')
+    result = attach(opts);
+  else if (command === 'detach')
+    result = attach(opts, true);
   else
-    throw new Error(`unknown command "${command}": status | link | clone | pull | set | skills`);
+    throw new Error(`unknown command "${command}": status | link | clone | pull | set | skills | attach | detach`);
 } catch (e) {
   console.log(JSON.stringify({error: e.message}, null, 2));
   process.exit(1);
