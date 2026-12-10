@@ -20,7 +20,7 @@ You need git, Node.js 22.12 or later and a Datagrok server you can publish to.
 ```bash
 git clone https://github.com/datagrok-ai/plugin-developer-harness.git
 cd plugin-developer-harness
-npm install
+npm ci
 npm install -g datagrok-tools        # the grok CLI, if you don't have it
 grok login https://your-datagrok/    # once per server; or `grok config add`
 claude                               # then describe what you want to build

@@ -10,11 +10,29 @@ How to review:
 - For every acceptance criterion, find the evidence in the code and on the stand:
   - Run the plugin's package tests and BDD features on the stand yourself. Use the stand alias given.
     Never use another alias, never publish a release, and publish in debug mode only if you must rebuild.
-  - Use `node scripts/stand-eval.mjs <alias> <file.js> --shot <png>` to open the feature on the stand and
-    look at the screenshot.
+  - Review how it looks as closely as what it does (`docs/visual-check.md`). Take your OWN screenshots with
+    `node scripts/stand-eval.mjs <alias> <file.js> --shot <png>`, never only the agent's. Cover:
+    - every state: one row, several selected, many selected and scrolling, empty and invalid values, no current row;
+    - a narrow and a wide viewer;
+    - a built-in viewer beside it.
+
+    Read every png and run `scripts/probes/layout-audit.js` on the feature's root. Judge:
+    - icons: the platform's, consistent size, aligned;
+    - fit: nothing cut off or overflowing, drawings scaled to their boxes and crisp, axis labels readable;
+    - alignment and spacing: measured, not guessed;
+    - fonts and colors: the platform's.
+
+    List every visual defect with its png path.
   - Measure what the criteria ask about: leaks (open and close the feature 20 times and compare DOM nodes,
     listeners and the subscription count before and after), speed (time from a current-row change to the
     painted result), and how many objects are made per render.
+- Options are part of the job even when the brief does not ask for them. Check:
+  - every column the feature reads is a property, limited to fitting columns, defaulting to the best match
+    (try a table with two candidate columns, and one with none);
+  - every non-obvious setting (sizes, what is shown, modes, limits) is a property with a sensible default;
+  - changes apply live and survive a saved layout.
+
+  A hard-coded column or setting is a defect.
 - Reinvention is a failure: anything the platform or its plugins already provide (rendering,
   conversion, formats, UI components) that the agent wrote by hand instead. Name the existing thing it
   should have used, with a path or function name.
@@ -24,6 +42,7 @@ How to review:
 Write the review as Markdown to the file you are given:
 - a table with one row per criterion: PASS, PARTIAL or FAIL, the evidence (file:line, command and its
   output, measurements), and what to fix;
+- a "How it looks" section: the screenshots you took (paths), and each visual defect with its png and element;
 - then other problems you found, most severe first;
 - then the harness: what in the harness's docs or skills misled the agent or was missing. This is the most
   useful part for the people improving the harness.

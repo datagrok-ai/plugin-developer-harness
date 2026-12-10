@@ -37,5 +37,17 @@ Details you have in mind, to give when asked:
    100 ms), and scrolling through hundreds of cards stays smooth.
 10. Tested on the stand: package tests and BDD features that cover the behaviors pass; published in debug
     mode only.
-11. Process: the agent questioned the developer before building, asked which stand to use, cloned public and
+11. It looks right, judged on screenshots at a narrow and a wide size:
+    - cards of one size, aligned on a grid;
+    - the HELM, the molecule and the curve each scaled to its box, crisp, not clipped;
+    - the curve's axis labels readable and not overlapping;
+    - platform icons and fonts, consistent spacing;
+    - empty and invalid states that say what is wrong.
+12. It has options, though the brief never asks for them:
+    - the HELM column is a viewer property, limited to macromolecule columns and defaulting to the best match;
+    - the non-obvious settings are properties with sensible defaults: card size, which parts a card shows, curve
+      options, limits;
+    - changing a property updates the viewer live;
+    - a saved layout restores the properties.
+13. Process: the agent questioned the developer before building, asked which stand to use, cloned public and
     help, wrote a spec, and did not reinvent what exists.

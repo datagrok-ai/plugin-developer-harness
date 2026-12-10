@@ -1,0 +1,176 @@
+# Bio: sequences, notations, monomer libraries
+
+Bio is the Datagrok plugin for macromolecules. Its source is private: this guide describes what it registers on
+the stand and what the public library `@datagrok-libraries/bio` (`public/libraries/bio`) exposes. Everything here
+was run on a stand with Bio 3.1, Helm 3.1.1 and Chem 2.1; the samples it cites run each call. Bio gives a plugin:
+
+- **detection** of sequence columns (semantic type `Macromolecule`) in FASTA, separator and HELM (BILN not tried);
+- the **sequence handler** of a column: notation, alphabet, the monomers of a row, regions, conversion;
+- the **monomer library**: every monomer's name, SMILES, molfile and attachment points;
+- **sequence to molecule** (needs Chem): one value, a column, or a molfile with the atoms of each monomer;
+- renderers, panels and viewers (WebLogo), and analyses: alignment, identity, sequence space, activity cliffs.
+  HELM drawing, the HELM editor and HELM properties come from **Helm**: see [helm.md](helm.md).
+
+## How to call it
+
+Two forms reach the same objects. In a plugin, import the helper; in a script (ApiSamples), where imports are not
+possible, call the function it wraps.
+
+```ts
+// plugin
+import {getSeqHelper} from '@datagrok-libraries/bio/src/utils/seq-helper';                // public/libraries/bio/src/utils/seq-helper.ts
+import {getMonomerLibHelper} from '@datagrok-libraries/bio/src/types/monomer-library';   // .../types/monomer-library.ts
+import {getHelmHelper} from '@datagrok-libraries/bio/src/helm/helm-helper';              // .../helm/helm-helper.ts (Helm)
+import type {ISeqHandler} from '@datagrok-libraries/bio/src/utils/macromolecule/seq-handler';
+const seqHelper = await getSeqHelper();
+```
+
+```js
+// script (no imports), or a plugin that does not want the dependency
+const seqHelper = await grok.functions.call('Bio:getSeqHelper');
+const libHelper = await grok.functions.call('Bio:getMonomerLibHelper');
+const helmHelper = await grok.functions.call('Helm:getHelmHelper');
+```
+
+The helpers throw "Package 'Bio' must be installed" without Bio. Every other feature is a function, called by its
+exact JS name and parameter names (`DG.Func.find({package: 'Bio', name})[0].inputs`). The first call in a page waits
+for Bio to start (0.5-2 s).
+
+## Macromolecule columns and notations
+
+| Notation (`col.meta.units`) | Value | Extra tags |
+|---|---|---|
+| `fasta` | `MKTAYIAKQR` (one letter per monomer) | `alphabet`: `PT`, `DNA`, `RNA`, `UN`; `aligned` `SEQ.MSA` when all rows have one length |
+| `separator` | `M-K-T-A-Y` | `separator` (the character), `alphabet` |
+| `helm` | `PEPTIDE1{[meA].G.L}$$$$V2.0` | `.alphabetIsMultichar` |
+| `biln`, `custom` | read through notation providers (not tried here) | |
+
+- `await grok.data.detectSemanticTypes(df)` (or `df.meta.detectSemanticTypes()`) sets `semType`, units and tags.
+  A table read with `grok.dapi.files.readCsv` has no semantic types until then.
+- Detection needs enough monomers: separator rows of 5 monomers were left untyped; 10 were detected.
+- Tag a column yourself: `col.semType = DG.SEMTYPE.MACROMOLECULE; col.meta.units = 'fasta';` plus
+  `col.setTag('alphabet', 'DNA')` (FASTA) or `col.setTag('separator', '-')` (separator). A HELM column needs only
+  the semantic type and units. The handler then reads it.
+- The notation strings are listed in `public/libraries/bio/src/utils/macromolecule/consts.ts` (`NOTATION`, `ALPHABET`, `TAGS`).
+
+## The sequence handler
+
+`seqHelper.getSeqHandler(col)` returns the column's `ISeqHandler` (cached on the column; 1 ms). Interface:
+`public/libraries/bio/src/utils/macromolecule/seq-handler.ts`.
+
+| Member | Gives |
+|---|---|
+| `notation`, `units`, `alphabet`, `separator`, `isHelm()`, `isMsa()` | what the column holds (HELM columns report alphabet `UN`) |
+| `getSplitted(row)` | `ISeqSplitted`: `length`, `getOriginal(i)` (symbol without `[]`), `getCanonical(i)`, `isGap(i)`, `getOriginalRegion(start, end)` |
+| `getSplitted(row).graphInfo` (HELM) | `connections` (0-based `monomerIndex1/2`, `rGroup1/2`), `chainIds`, `biotypes`, `polymerTypes`, `errors` |
+| `getHelm(row)` | the row as HELM, from any notation |
+| `convert(notation, separator?)` | a new column in that notation (not added to the table) |
+| `getRegion(start, end, name)` | a new column with positions `start..end` (0-based, end included) of every row, in the column's notation |
+
+`seqHelper.getSeqMonomers(col)` lists the distinct monomer symbols of a column.
+
+## The monomer library
+
+```js
+const libHelper = await grok.functions.call('Bio:getMonomerLibHelper');
+await libHelper.awaitLoaded();                       // 0.5 s cold
+const lib = libHelper.getMonomerLib();               // the user's current library (all selected files merged)
+lib.getPolymerTypes();                               // ['PEPTIDE', 'RNA', 'CHEM']
+lib.getSummaryObj();                                 // {PEPTIDE: 1288, RNA: 394, CHEM: 40} on the test stand
+lib.getMonomerSymbolsByType('PEPTIDE');
+const a = lib.getMonomer('PEPTIDE', 'A');            // undefined for an unknown symbol (the interface says null)
+```
+
+A monomer has `symbol`, `name`, `smiles` with attachment points (`[*:1]` on alanine's N, `[*:2]` on its C=O), `molfile`,
+`polymerType`, `monomerType` (`Backbone`, ...), `naturalAnalog`, `rgroups` (`{label: 'R1', capGroupName: 'H',
+capGroupSMILES, alternateId}`), `id`, `author`, `createDate`, `meta`. **It carries no mass**: on the stand `meta.mw`
+is null. Get masses from a whole sequence (below). `libHelper.getAvaliableLibraryNames()` lists the library files.
+
+## Sequences to molecules (needs Chem)
+
+Bio builds molecules through Chem's assembler, so Chem must be installed. Stereo is always absolute (Chem draws
+`abs` labels). Results are V3000 molfiles.
+
+| Call | Input | Output, time on the stand |
+|---|---|---|
+| `Bio:toAtomicLevelSingleSeq({sequence})` | one sequence, any notation (HELM recognised by `$$`) | molfile; 5 ms warm, 3-9 s on the first call of a page (Chem's engine starts) |
+| `Bio:seq2atomic({seq, nonlinear})` | one sequence, layout chosen | molfile; `''` for an empty input |
+| `Bio:getMolFromHelm({df, helmCol})` | a HELM column | molfile column `molfile(helm)`, semType Molecule, **not added** to the table |
+| `Bio:toAtomicLevelColumn({table, sequence, nonlinear, highlight})` | a column in any notation | molfile column, **added** to the table |
+| `seqHelper.helmToAtomicLevel(helmCol)` | a HELM column | `{molCol, warnings}` |
+| `seqHelper.getHelmToMolfileConverter(lib)` then `seqHelper.helmToAtomicLevelSingle(helm, converter)` | one HELM, **synchronous** after the converter (11 ms once) | `{molfile, monomers}`: `monomers` maps a 0-based position to `{symbol, biotype, atoms, bonds}` (0-based indices into the molfile); 2-16 ms |
+
+Draw it with `Chem:canvasMol({x: 0, y: 0, w, h, canvas, molString, scaffoldMolString: '', options: {},
+renderingOptions: {}})` (CSS pixels; Chem sizes the canvas for the pixel ratio; 7 ms warm) or take an element from
+`Chem:drawMolecule({molStr, w, h, popupMenu, cache})`. More in [chem.md](chem.md).
+
+## Masses
+
+- **Bio + Chem:** molfiles from Bio, then one call for all of them:
+  `(await grok.functions.call('Chem:getProperties', {molecules: DG.Column.fromStrings('m', molfiles), selected: ['MW']})).col('MW')`
+  (average mass, 10-15 ms for 2-11 molecules). `Chem:getMolecularFormula({molecule})` gives the formula.
+- **Helm's editor** computes formula and MW from the monomer library without Chem, synchronously: see [helm.md](helm.md#properties).
+  The two agree: 1202.507 and 1202.507 for a linear 11-mer, 1120.265 and 1120.279 for a disulfide ring.
+- **A shortened sequence:** take the region with the handler (`getRegion(0, n - 1 - k, name)` on a one-row column)
+  and weigh it; each removed monomer lowers the mass by its residue (W 186.21, V 99.13, K 128.17, ...). Never cut
+  sequence strings or keep your own monomer tables: HELM has rings, branches, chains and repeats.
+
+## Drawing a sequence outside the grid
+
+Bio's renderer is a function: `await grok.functions.call('Bio:fastaSequenceCellRenderer')` (also
+`separatorSequenceCellRenderer`, `bilnSequenceCellRenderer`, `customSequenceCellRenderer`). It keeps its state on
+the column of the cell, so take the cell from a grid over the table: `const grid = DG.Grid.create(df); const cell =
+grid.cell(colName, grid.tableRowToGrid(row))`. Then `renderer.render(g, 0, 0, w, h, cell, cell.style)` on a canvas
+of `w·dpr × h·dpr` with `g.scale(dpr, dpr)`: this renderer draws in the context's coordinates. **The first draw
+for a column paints nothing** (it loads the monomer library); `await libHelper.awaitLoaded()`, draw, wait one
+macrotask (`setTimeout`), draw again. Every later draw for that column is immediate. HELM: [helm.md](helm.md).
+
+## Task → call → sample
+
+Samples are in `public/packages/ApiSamples/scripts/domains/bio/`; the HELM ones in `.../domains/helm/`.
+
+| Task | Call | Sample |
+|---|---|---|
+| Detect or tag a sequence column | `grok.data.detectSemanticTypes`, `semType` + `meta.units` | `macromolecule-columns.js` |
+| Notation, alphabet, monomers, row as HELM | `seqHelper.getSeqHandler(col)` | `sequence-handler.js` |
+| Region of every row | `sh.getRegion(start, end, name)`, `Bio:getRegion({sequence, start, end, name})` (position names, 1-based) | `sequence-region.js` |
+| FASTA → HELM or separator | `sh.convert('helm')`, `Bio:convertNotation({table, sequence, targetNotation})` (adds the column) | `convert-sequence-notation.js` |
+| Monomer records | `Bio:getMonomerLibHelper` → `getMonomerLib()` | `monomer-library.js` |
+| One sequence → molecule, drawn | `Bio:toAtomicLevelSingleSeq`, `Chem:canvasMol` | `sequence-to-molecule.js` |
+| Column → molecules | `Bio:getMolFromHelm`, `Bio:toAtomicLevelColumn` | `sequences-to-molecules.js` |
+| Molfile with monomer atoms, synchronous | `getHelmToMolfileConverter`, `helmToAtomicLevelSingle` | `molfile-monomer-map.js` |
+| MW and formula | Bio molfile → `Chem:getProperties` `['MW']`, `Chem:getMolecularFormula` | `sequence-molecular-weight.js` |
+| Draw a FASTA sequence on a canvas | `Bio:fastaSequenceCellRenderer` | `render-sequence-outside-grid.js` |
+| Composition, structure, properties panels | `Bio:compositionAnalysisWidget`, `Bio:toAtomicLevelPanel`, `Helm:propertiesWidget`, each `({sequence: DG.SemanticValue.fromTableCell(cell)})` → `DG.Widget` | `sequence-panels.js` |
+| Identity and similarity to a reference | `Bio:sequenceIdentityScoring`, `Bio:sequenceSimilarityScoring` (add columns), `Bio:seqIdentity({seq, ref})` | `sequence-identity.js` |
+| Rows containing a motif | `Bio:motifSearch({table, sequence, motif})` → new table | `motif-search.js` |
+| One column per position | `Bio:splitToMonomersColumns({table, sequence})` → new table, semType `Monomer` | `split-to-monomers.js` |
+| Multiple alignment | `Bio:alignSequences({sequenceCol, clustersCol: null})` (in-browser, 1-3 s) | `multiple-sequence-alignment.js` |
+| WebLogo | `await df.plot.fromType('WebLogo', {sequenceColumnName})`, then dock it | `weblogo.js` |
+| Sequence space | `Bio:sequenceSpaceTopMenu({table, molecules, methodName: 'UMAP', similarityMetric: 'Hamming', plotEmbeddings: true})` | `sequence-space.js` |
+| Activity cliffs | `Bio:activityCliffs({table, molecules: <column>, activities, similarity, methodName, similarityMetric, preprocessingFunction})` | `sequence-activity-cliffs.js` |
+
+## Traps
+
+1. **`Bio:activityCliffs` needs the column object for `molecules`**, although its signature says `string`. With the
+   column name it returns at once and adds nothing. Its `preprocessingFunction` is
+   `DG.Func.find({package: 'Bio', name: 'macromoleculePreprocessingFunction'})[0]`. Closing the view right after
+   the call logs a `TypeError` from its unfinished initialisation (`public/libraries/ml/src/viewers/activity-cliffs.ts`, `view` is null).
+2. Functions differ in whether they add their result to the table: `convertNotation`, `toAtomicLevelColumn`,
+   the scoring functions, `alignSequences` and `splitToMonomersColumns` (its position columns) add theirs;
+   `getMolFromHelm`, `Bio:getRegion`, `sh.convert`, `sh.getRegion` and `motifSearch` do not. Check
+   `df.col(result.name)` before adding.
+3. `getRegion` joins positions into a **linear** sequence: a ring's connections are dropped.
+4. Panels need a semantic value made from a **table cell**; `DG.SemanticValue.fromValueType(v, 'Macromolecule',
+   'helm')` makes `Helm:propertiesWidget` throw. Sequence space and activity cliffs add their plot to the
+   **current table view**: open it first.
+5. Short separator sequences are not detected: tag them yourself.
+6. A missing monomer is `undefined`, not `null`; test with `!monomer`.
+7. Renderers paint nothing on the first draw for a column (see above), and throw "Grid cell renderer back store
+   (GridColumn or Column) not found" for a value-only `DG.GridCell.fromValue` (they need the cell's column).
+8. Conversion to a molecule **throws** for a sequence it cannot build ("No structure generated: unknown monomer
+   PEPTIDE:NoSuchMonomer"): catch it per value in a viewer.
+9. **GPL:** `public/libraries/bio/src/utils/macromolecule/utils.ts` (splitters, `StringListSeqSplitted`) and
+   `.../helm/consts.ts` import `@datagrok-libraries/hwe` (GPL-3.0-only) at runtime; a value imported from them
+   can put hwe in your bundle. The helpers above and `import type` interfaces do not need them (Dendrogram imports
+   `getSeqHelper`, and its bundle has no hwe). Prefer the handler's methods, which run inside Bio.

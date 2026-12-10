@@ -47,6 +47,28 @@ export class MyViewer extends DG.JsViewer {
 - Pick the column by semantic type when the property is empty:
   `df.columns.bySemType(DG.SEMTYPE.MACROMOLECULE)`, or loop over the columns checking `semType` and `meta.units`.
 
+## Options: every choice is a property
+
+Users expect to adjust a viewer from its property panel (the gear, or the context panel when the viewer is
+current), as with every built-in viewer. Do this whether or not the request mentions it:
+
+- **Every column the viewer reads is a column property**, filtered to the columns that fit
+  (`this.column('helm', {semType: DG.SEMTYPE.MACROMOLECULE})`, or a `columnTypeFilter`). Its default is the best
+  match in the table: the first column of the right semantic type and units, picked in `onTableAttached` when the
+  property is empty. Never hard-code a column name. If nothing matches, show a short message that names what the
+  viewer needs.
+- **Every non-obvious choice is a property with a sensible default:** sizes (card width and height), what to show
+  (toggles for each part of a card), counts and limits, modes, color coding, units and thresholds. Ask yourself:
+  "would two users want this differently?" If yes, it is a property.
+- **Properties apply live:** `onPropertyChanged` updates the view without a reload.
+- **They are saved with the layout and the project.** Properties are, automatically. Do not keep a choice in a
+  field that is not a property.
+- **Group and describe them:** `category` for groups, a `description` that says what the property does, `min` and
+  `max` for numbers, `choices` for modes. Names of column properties end in `ColumnName`, and the property grid
+  labels a property by its name, so name it as the user should read it.
+- **Test them:** a package test changes each property and checks the effect. A BDD scenario changes the column
+  through the property panel (the `viewers` tier has steps for properties by caption).
+
 ## Following the table
 
 | The user | Event | Read |

@@ -34,15 +34,37 @@ and `bdd/`).
    Look for work repeated per render or per cell that could be done once per value, and for unbounded caches.
 5. **Behavior.** Each scenario in `SPEC.md` has a passing test: a BDD feature for what users see and do, package
    tests for logic. Run them on the stand yourself:
-   - `grok test --host <alias> ...`;
-   - `npx grok-bdd run` with the stand's environment (docs/testing.md).
+   - `node scripts/plugin-test.mjs <alias> <plugin> --skip-build --skip-publish`;
+   - `node scripts/plugin-bdd.mjs <alias> <plugin> run --reporter=list`.
 
    Also try the edge cases the spec lists: empty, invalid, no current row, many rows.
-6. **Look.** Take a screenshot of the feature on the stand (`--shot`) and read it. Check that it matches the spec,
-   that nothing is cut off or overlapping, and that the alignment is right.
-7. **Publishing and secrets.** Only debug publishes to the given alias, no `--release`, no keys or passwords in code,
+6. **Options.** For a viewer, open its properties on the stand, and check:
+   - every column it reads can be chosen, limited to fitting columns, and defaults to the best match (try a table
+     with two candidate columns, and one with none);
+   - every non-obvious setting (sizes, what is shown, modes, limits) is a property with a sensible default and a
+     description;
+   - changing each property updates the viewer at once;
+   - a saved layout restores the properties.
+
+   A hard-coded column name or setting is a "must" finding. Do the same for panels and apps with settings.
+7. **Look** ([docs/visual-check.md](../../docs/visual-check.md)). This weighs as much as behavior. Take your own
+   screenshots on the stand. Do not rely on the author's. Cover:
+   - every state: main, empty, invalid, one item, many items;
+   - a narrow (about 300 px) and a wide size;
+   - a built-in viewer beside the feature.
+
+   Read each png and run `scripts/probes/layout-audit.js` on the feature's root. Report:
+   - cut-off or overflowing text;
+   - misalignment (measured with `getBoundingClientRect`);
+   - icons that are not the platform's, mixed in size or off-center;
+   - uneven spacing, foreign fonts or hard-coded colors;
+   - blurry or clipped drawings, overlapping axis labels;
+   - blank or unexplained states.
+
+   Give each one the png path and the element.
+8. **Publishing and secrets.** Only debug publishes to the given alias, no `--release`, no keys or passwords in code,
    tests or logs. `package.g.ts` is generated, not hand-edited. Dependencies come from npm and are not copied in.
-8. **Code.** Follow `public/.claude/rules/code-style.md`: no dead code, no speculative helpers, comments only where
+9. **Code.** Follow `public/.claude/rules/code-style.md`: no dead code, no speculative helpers, comments only where
    the code cannot say it. Names say what things are.
 
 ## Report

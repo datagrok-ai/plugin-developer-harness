@@ -19,14 +19,24 @@ description: Build Datagrok plugin UI with u2 (@datagrok-libraries/u2), the only
    `addEventListener`, `setInterval` or `setTimeout` without an owner's cleanup.
 4. Lists and cards are virtualized (`VirtualList`, `VirtualGrid`). Render only what is shown, and keep expensive
    results in a bounded cache keyed by the value, not by the cell.
-5. Give tests a handle:
+5. A viewer's choices are its properties ([docs/recipes/viewers.md](../../../docs/recipes/viewers.md), "Options"):
+   - every column it reads, defaulting to the best match;
+   - every non-obvious setting (sizes, toggles, modes, limits) with a sensible default;
+   - applied live and saved with the layout.
+
+   Add them even when the request does not mention them.
+6. Give tests a handle:
    - `addStatusProvider` with the numbers a user would read (items shown, current item, message);
    - `isRenderPending` and `onRendered` if drawing is asynchronous;
    - `name` on components, so BDD finds them by their names.
-6. After building, check the result:
-   - Take a screenshot on the stand (`node scripts/stand-eval.mjs <alias> <probe.js> --shot ui.png`) and look at it.
-   - Measure: nothing overflows, captions are not cut off, and the alignment is right.
-   - Run the leak check in [docs/testing.md](../../../docs/testing.md).
+7. After building, check how it looks: [docs/visual-check.md](../../../docs/visual-check.md).
+   - Take screenshots on the stand of every state (main, empty, invalid, many items) at narrow and wide sizes, and
+     read each one.
+   - Run `scripts/probes/layout-audit.js` on your root.
+   - Check the icons: the platform's icons, one size, aligned with their text.
+   - Compare with a built-in viewer beside it.
+
+   Then run the leak check in [docs/testing.md](../../../docs/testing.md).
 
 When u2 lacks what you need, say so to the developer, naming the component and the job. Build the closest
 shape from u2's entry points in the plugin. Never import u2's internal paths, style `.u2-*` classes, or

@@ -15,9 +15,31 @@ Traps that cost earlier developers time. Each has its fix.
   It finds the plugin by name in the parent folder.
 - **A debug publish is visible only to you.** Others on the stand keep seeing the released version, or nothing.
   To show someone else, the developer releases (`--release`), which is their decision.
+- **`grok create` writes comment-style registration and three dependencies (`cash-dom`, `dayjs`, `rxjs`) that make
+  `grok check` warn.** Rewrite the registration with decorators, and `npm uninstall` the three.
+- **`npm run build` does not type-check.** Run `npm run typecheck` too.
+- **The Node test pass cannot load u2 plugins.** Use `--skip-node` (`scripts/plugin-test.mjs` adds it).
 - **`src/package.g.ts` is generated.** Never edit it. Fix the decorators in `package.ts` and rebuild.
 - **Typed wrappers of the private plugins are not on npm** (Chem's and Bio's npm packages carry no `package-api.ts`).
   Write your own small typed module for the calls you make.
+
+## BDD
+
+- **grok-bdd's defaults are not your stand.** Without `DATAGROK_URL` and `DATAGROK_AUTH_TOKEN` it tries
+  `http://localhost:8888`, an alias named exactly `localhost`, or admin/admin. It may also create a `bddsecond` user,
+  which cannot be deleted. Run it through `scripts/plugin-bdd.mjs`.
+- **Never `npx grok-bdd link` in a plugin installed from npm.** It replaces the library with a link to itself.
+  Recovery: `node node_modules/.bdd-link-backup/bdd/bin/grok-bdd.js link --undo`, or reinstall.
+- **Every feature starts with `Given user is logged in`.** Viewer steps need `"tiers": ["viewers"]` in
+  `bdd/bdd.config.json`.
+- **Row steps count from 1, and "should have N items" counts rendered rows.** Use "should have N items in total" for
+  a virtual list.
+
+## Package tests
+
+- **`instanceof` your own class is false across `package.js` and `package-test.js`,** because each bundles its own
+  copy. Find objects by what they report.
+- **`expect(x, undefined)` checks `x === true`.**
 
 ## Old guidance to ignore
 
@@ -27,18 +49,19 @@ Some of public's own guidance predates current practice:
 - `public/.claude/rules/code-style.md` and the `ui` skill name `ui.*` as the UI primitives. Use u2.
 - The help how-tos build UI with `ui.*`. Take their wiring, and build the UI with u2.
 - `public/.claude/skills/add-package-tests/SKILL.md` imports from `@datagrok-libraries/utils/src/test`. Use
-  `@datagrok-libraries/test/src/test`. It also points to `public/packages/Chem`, which is no longer public.
+  `@datagrok-libraries/test/src/test`. It also points to the Chem package folder, which is no longer in public.
 - `public/.claude/skills/test-package/SKILL.md` assumes the Datagrok team's folder layout. Use the commands in
   [testing.md](testing.md).
 - `webpack.config.js` advice in older notes: plugins now build with `grok build` (rspack) and no bundler config.
 - READMEs of `@datagrok-libraries/u2` and `@datagrok-libraries/bdd` say they are not on npm. Both are.
-- Links in help and READMEs to `public/packages/Chem`, `Bio`, `Helm`, `Peptides` or `SequenceTranslator`: those
+- Links in help and READMEs to the Chem, Bio, Helm, Peptides or SequenceTranslator package folders: those
   plugins moved out of public. Use [domains/](domains/README.md).
 
 ## Platform
 
-- **Renderers load lazily.** `DG.GridCellRenderer.byName('fit')` (or `'helm'`) returns null until a grid has shown such
-  a column. To draw with another plugin's renderer outside a grid, get it through its function
+- **Do not use `DG.GridCellRenderer.byName(...)` to draw outside a grid.** It returns null until a grid has shown such
+  a column. After that, it returns a proxy that throws on a cell that is not on a grid. Get another plugin's renderer
+  through its function, for example `await grok.functions.call('Curves:_FitChartCellRenderer')`
   ([domains/curves.md](domains/curves.md), [domains/helm.md](domains/helm.md)).
 - **A closed viewer is kept by the platform.** `detach` must release everything the viewer holds for its table, and
   `onTableAttached` must release what an earlier attach built (`public/packages/Datagrid/CLAUDE.md`, "Platform traps").

@@ -13,7 +13,8 @@ Everything here is recorded in `local/harness.json` through `scripts/setup.mjs`.
 node scripts/setup.mjs status
 ```
 
-If it fails because packages are missing, run `npm install` in this folder first. Read the JSON:
+If it fails because packages are missing, run `npm ci` in this folder first (not `npm install`, which rewrites the
+lock file). Read the JSON:
 `public` and `help` (ok, path, branch, dirty), `stand`, `workspace`, and `tools.problems`.
 
 ## 2. The public and help clones
@@ -34,8 +35,9 @@ Then ask one question, with what you found as the options:
 > - Somewhere else (give the path)
 
 - **Existing clones:** `node scripts/setup.mjs link --public <dir> --help <dir>`. Either flag alone works.
-- **Clone them:** `node scripts/setup.mjs clone --into <dir>`. This is a partial clone: full history, file contents
-  fetched as needed. Add `--depth 1` on a slow connection or a small disk.
+- **Clone them:** `node scripts/setup.mjs clone --into <dir>`. It makes partial clones: the full history, with
+  file contents fetched as they are needed (say so; they are not full clones). Add `--depth 1` on a slow
+  connection or a small disk.
 
 Linking also links public's skills into `.claude/skills/`. Run `node scripts/setup.mjs skills` again after the
 links change.
@@ -53,8 +55,10 @@ much, and go on.
 
 Fix what `tools.problems` lists. Ask before installing anything globally.
 
-- The grok CLI: `npm install -g datagrok-tools@latest` (`grok --version` to check).
-- The harness's own packages: `npm install` here, then `npx playwright install chromium`. stand-eval needs the
+- The grok CLI: `npm install -g datagrok-tools@latest` (`grok --version` to check). If it fails for lack of rights
+  (EACCES), never use `sudo` yourself: give the developer the command to run in their terminal, and go on. One
+  patch version behind is fine.
+- The harness's own packages: `npm ci` here, then `npx playwright install chromium`. stand-eval needs the
   browser, and so do BDD runs.
 
 ## 5. The stand

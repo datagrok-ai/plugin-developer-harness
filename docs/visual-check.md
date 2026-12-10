@@ -1,0 +1,70 @@
+# How it looks
+
+A feature that works but looks out of place is not done. Users judge a plugin by whether it looks like the rest of
+Datagrok: the same fonts, icons, spacing and colors, nothing cut off, nothing jumping. Check every surface you
+built on screenshots, and measure what the eye might miss.
+
+## Screenshots of every state
+
+For each piece of UI, take screenshots on the stand with `scripts/stand-eval.mjs ... --shot <png>`. The script
+renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
+
+- **The main state**, with realistic data: long names, long sequences, big and small numbers.
+- **The edge states the spec lists:** empty, no current row, an invalid value, one item, many items. Include the
+  case where the items do not fit and must scroll.
+- **Sizes:** the viewer docked narrow (about 300 px) and wide, and a short height. Make a viewer narrow with
+  `grok.shell.tv.dockManager.dock(viewer, 'right', null, '', 0.2)`, or by setting `viewer.root.style.width`
+  in a probe.
+- **Beside the platform's own UI:** the same view with a built-in viewer, or the grid, next to yours. Yours should
+  not stand out.
+
+Take a screenshot when the UI says it is drawn, not after a fixed sleep. Wait for its status provider's numbers,
+`isRenderPending === false`, or `onRendered`. The first time a plugin loads on a page takes seconds, and a shot
+taken too early shows a blank area that looks like a bug.
+
+## What to look at
+
+| Look at | Right | Wrong |
+|---|---|---|
+| Fit | content fits its box; long text truncates with a tooltip; lists scroll | text cut mid-letter, captions overflowing, a scrollbar for 2 px, content under the dock's edge |
+| Alignment | captions and editors line up in columns; cards on a grid; baselines match | a caption 3 px lower than its value, cards of uneven sizes, ragged left edges |
+| Icons | the platform's icons (u2 `iconButton` and `Icon` names, `ui.iconFA` names in older code), one size per row, centered with their text | emoji, a missing glyph (empty box), icons of mixed sizes, a blurry bitmap |
+| Spacing | u2's spacing (forms, `Page`, cards); consistent gaps | elements touching, uneven gaps, padding hand-tuned per element |
+| Type | the platform font and sizes; u2's text styles | a different font family, oversized headings, bold everywhere |
+| Color | the platform's design tokens (`var(--grey-5)`, `var(--blue-1)`, ...), color coding from the column | hard-coded `#hex` colors, a palette of its own, low contrast |
+| Drawings | molecules, sequences and curves drawn by their plugins at the right size for the canvas, crisp at 2x (canvas sized by `devicePixelRatio`) | blurry or stretched drawings, a structure clipped at the edge, axis labels overlapping |
+| States | empty, loading and error states say what is going on in a short line | a blank area, a spinner that never ends, a stack trace |
+| Motion | nothing jumps when data arrives; the scroll position is kept | the layout shifting as images load, the list jumping to the top on each change |
+
+## Measure
+
+Run the layout audit on your UI's root after the probe that opens it:
+
+```bash
+cat my-probe.js scripts/probes/layout-audit.js > /tmp/probe-and-audit.js   # the audit reads `arg` as its selector
+node scripts/stand-eval.mjs <alias> /tmp/probe-and-audit.js --arg '{"selector": ".my-viewer"}' --shot ui.png
+```
+
+It reports:
+- text cut off without a tooltip;
+- elements outside the root;
+- overlapping siblings;
+- click targets under 16 px;
+- broken images;
+- icons that drew nothing;
+- inline hard-coded colors;
+- the fonts used, against the platform's.
+
+Fix each finding or say why it is right. An empty report is not a pass on its own: read the screenshot.
+
+To check a specific alignment, measure it:
+`el.getBoundingClientRect()` for the two boxes that should line up, and `getComputedStyle(el)` for the rule that
+won. Do not judge alignment by eye at 1x.
+
+BDD's `layout` audit runs on every scenario and catches some of the same problems in CI.
+
+## Reviewers
+
+A reviewer takes and reads their own screenshots of the states above, at the sizes above. They report what looks
+wrong, with the png path and the element. Looking at the author's screenshots is not enough: they show what the
+author chose to show.

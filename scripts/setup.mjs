@@ -167,7 +167,7 @@ function tools() {
   else if (latestGrok && grok.split(/\s/).pop() !== latestGrok)
     problems.push(`grok ${grok} is not the latest (${latestGrok}): npm install -g datagrok-tools@latest`);
   if (!playwright)
-    problems.push('harness scripts need their packages: run npm install in the harness folder');
+    problems.push('the harness scripts need their packages: run npm ci in the harness folder');
   return {node, git: tryRun('git', ['--version']), grok, latestGrok, playwright, problems};
 }
 

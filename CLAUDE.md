@@ -44,8 +44,10 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    older plugins show the pre-u2 `ui.*` API: take their registration and wiring, and build the UI with u2.
 5. **Test on the developer's stand.** Logic goes in package tests (`@datagrok-libraries/test`, run by
    `grok test`), and what a user sees or does goes in BDD features (`@datagrok-libraries/bdd`). Both run on
-   the stand the developer chose ([docs/testing.md](docs/testing.md)). Work is done when they pass there and
-   you have looked at a screenshot of the UI.
+   the stand the developer chose ([docs/testing.md](docs/testing.md)). Work is done when they pass there **and
+   it looks right**. Take screenshots of every state, at narrow and wide sizes, and read them. Measure fit and
+   alignment, and check the icons ([docs/visual-check.md](docs/visual-check.md)). A user judges a plugin by how
+   it looks beside the rest of Datagrok.
 6. **Publish in debug mode only, to the chosen stand, and always name it:** `grok publish <alias>`. Never
    `--release`, never another alias, never grok's default stand, unless the developer says so for this
    publish.
@@ -67,10 +69,12 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
 | A map of public and help, what lives where | [docs/workspace.md](docs/workspace.md) |
 | Platform concepts: functions, roles, semantic types, data frames, events | [docs/platform.md](docs/platform.md) |
 | How to find what already exists | [docs/reuse.md](docs/reuse.md) |
+| What a finished plugin looks like (Datagrid, built from one behavior description) | [docs/reference-plugin.md](docs/reference-plugin.md) |
 | The canonical example for each kind of extension | [docs/examples.md](docs/examples.md) |
 | How-tos: identifiers, file viewers, importers, exporters, menus, panels, viewers, apps | [docs/recipes/](docs/recipes/README.md) |
 | Chem, Bio, Helm, Peptides, SequenceTranslator, curves | [docs/domains/](docs/domains/README.md) |
 | UI with u2 | [docs/ui-u2.md](docs/ui-u2.md) |
+| How it looks: screenshots of every state, icons, fit, alignment, measured | [docs/visual-check.md](docs/visual-check.md) |
 | Building, publishing, package tests, BDD, stands | [docs/testing.md](docs/testing.md) |
 | Traps that cost earlier developers hours | [docs/pitfalls.md](docs/pitfalls.md) |
 
@@ -96,5 +100,8 @@ add-info-panel and add-package-tests.
 |---|---|
 | `node scripts/setup.mjs status \| link \| clone \| pull \| set \| skills` | the clones, the stand, the tools |
 | `node scripts/stand.mjs list \| check <alias>` | the stands grok knows, and whether one works, with its plugin versions |
-| `node scripts/stand-eval.mjs <alias> <file.js> [--shot out.png]` | run JS in a logged-in page on the stand and print the result |
+| `node scripts/stand-eval.mjs <alias> <file.js> [--arg x] [--shot out.png]` | run JS in a logged-in page on the stand and print the result |
+| `scripts/probes/functions.js`, `renderers.js`, `semtypes.js`, `leak-check.js`, `layout-audit.js` | probes for stand-eval: what functions and renderers exist, how a table's columns are typed, a viewer's leaks, what is cut off or misaligned |
+| `node scripts/plugin-test.mjs <alias> <plugin> [grok test flags]` | the plugin's package tests on the stand |
+| `node scripts/plugin-bdd.mjs <alias> <plugin> compile \| run \| list-steps` | the plugin's BDD features on the stand |
 | `node scripts/check-refs.mjs` | check that every `public/` and `help/` path in this harness exists |

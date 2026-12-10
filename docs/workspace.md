@@ -43,6 +43,7 @@ The documentation at https://datagrok.ai/help, as Markdown.
 | `help/develop/packages/extensions.md` | the catalog of extension points |
 | `help/develop/how-to/` | how-tos by area: `viewers/`, `files/`, `ui/`, `grid/`, `functions/`, `apps/`, `packages/`, `db/`, `tests/` |
 | `help/develop/advanced/widget-introspection.md` | `getWidgetStatus`: how a viewer reports its state to tests |
+| `help/develop/domains/chem/cheminformatics.md` | the chemistry API for developers: the chemical engine, search, rendering, `grok.chem` |
 | `help/datagrok/solutions/domains/chem/` and `help/datagrok/solutions/domains/bio/` | what Chem and Bio do, from a user's view |
 | `help/develop/how-to/tests/test-packages.md` | running package tests |
 

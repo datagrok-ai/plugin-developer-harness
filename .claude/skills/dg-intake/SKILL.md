@@ -44,7 +44,9 @@ rows, both typical and worst case? Missing, invalid or mixed values?
 - What exactly shows, in what order and layout?
 - What happens with no current row, an empty value, an invalid value, many selected rows, 10,000
   selected rows?
-- What can the user change (viewer properties, inputs), and is it saved with the layout or project?
+- What can the user change? For a viewer, propose the properties yourself: the columns it reads (defaulting to the
+  best match), and each non-obvious setting with your default. Ask only about choices whose default is unclear.
+  They are saved with the layout.
 - What must never happen? For example: blocking the UI, recomputing on every scroll, a dialog per error.
 
 **Limits.** How fast should each step feel (for example: under 100 ms to show a cached item, under 1 s for a
@@ -57,6 +59,10 @@ ask which of two existing options fits.
 they use?
 
 ## SPEC.md
+
+Aim for the precision of `public/packages/Datagrid/README.md`
+([docs/reference-plugin.md](../../../docs/reference-plugin.md)). Every state has its message, every limit says what
+happens past it, and every default states its rule.
 
 Write `<plugin folder>/SPEC.md`:
 

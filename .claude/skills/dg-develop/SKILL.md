@@ -22,15 +22,20 @@ you what to cache.
 **New plugin.** In the workspace folder (`workspace/`, or `workspace` in `local/harness.json`):
 
 ```bash
-grok create <Name> --test          # check the folder and package name it made: it lowercases all but the first letter
-cd <folder> && npm install
+grok create <Name> --test          # runs npm install; the folder and server name lowercase all but the first letter
+cd <folder>
+npm uninstall cash-dom dayjs rxjs  # the platform serves them; the scaffold's copies make grok check warn
 npm install @datagrok-libraries/u2 [@datagrok-libraries/bio ...]
-npm install -D @datagrok-libraries/bdd @playwright/test
+npm install -D @datagrok-libraries/bdd @playwright/test && npx grok-bdd init   # never `grok-bdd link`
 git init                            # its own repository; commit only when the developer asks
 ```
 
-Set `friendlyName` and `description` in `package.json`. List the plugins your tests need (Chem, Bio, ...) under
-`grok.testDependencies`.
+- Set `friendlyName` and `description` in `package.json`. List the plugins your tests need (Chem, Bio, ...)
+  under `grok.testDependencies`.
+- The scaffold's `src/package.ts` uses comment annotations. Rewrite it in the decorator style
+  ([docs/examples.md](../../../docs/examples.md)).
+- Keep the scaffold's `src/package-test.ts`. Remove its `testNode` export if the plugin uses u2.
+- Set `bdd/bdd.config.json` to `{"tiers": ["viewers"], "audits": {"leaks": "fail"}}`.
 
 **Existing plugin.** Read its README, CLAUDE.md, `package.json` and `src/package.ts`. Run its tests once before
 changing anything, so you know which failures were already there.
@@ -47,7 +52,8 @@ changing anything, so you know which failures were already there.
 ## 4. Build and publish
 
 ```bash
-npm run build                      # must end clean: fix every TypeScript error and every grok check warning
+npm run typecheck                  # the build does not type-check; fix every error
+npm run build                      # must end clean: fix every grok check warning
 grok publish <alias>               # debug mode, the developer's stand, always named
 ```
 
@@ -59,7 +65,8 @@ Open it on the stand the way a user would, with a `scripts/stand-eval.mjs` probe
 - go through the spec's behaviors (`df.currentRowIdx = 3`, `df.selection.set(i, true)`, ...);
 - `--shot`, then Read the screenshot.
 
-Check what the spec says against what you see. Check the layout too: nothing cut off, overlapping or misaligned.
+Check what the spec says against what you see. Check the look as [docs/visual-check.md](../../../docs/visual-check.md)
+says: every state, narrow and wide, icons, fit, alignment, measured with `scripts/probes/layout-audit.js`.
 
 ## 6. Test
 
@@ -70,7 +77,17 @@ All must pass on the stand.
 
 Run **dg-review**. Fix what it finds, then go back to step 4 for anything that changed.
 
-## 8. Report
+## 8. Leave it documented
+
+Following [docs/reference-plugin.md](../../../docs/reference-plugin.md), write or update:
+- **`README.md`**, in Datagrid's shape: what it shows with every state and limit, interactions, a settings table
+  (property, name in code, default and its rule), requirements;
+- **`CLAUDE.md`** for the plugin: where things are, commands, platform traps (from `NOTES.md`);
+- **`CHANGELOG.md`**.
+
+Organize package tests and BDD features by the README's areas.
+
+## 9. Report
 
 Tell the developer:
 - what was built and where;
