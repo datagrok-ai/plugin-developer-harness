@@ -1,0 +1,17 @@
+{
+  "name": "plugin-developer-harness",
+  "private": true,
+  "description": "Guidance, skills and scripts for developing Datagrok plugins with a coding agent",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "status": "node scripts/setup.mjs status",
+    "check-refs": "node scripts/check-refs.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "4.1.0",
+    "playwright": "1.65.1"
+  }
+}

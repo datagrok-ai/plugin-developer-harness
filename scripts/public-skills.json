@@ -1,0 +1,25 @@
+{
+  "about": "Skills from public/.claude/skills that `node scripts/setup.mjs skills` links into .claude/skills, so they can be invoked here. They predate u2: take registration, metadata, wiring and tests from them and build every piece of UI with u2 (docs/ui-u2.md). Left out: ui (the pre-u2 UI guide; dg-ui replaces it), write-help and bdd-translate and bdd-answer (Datagrok team work), create-workflow and the interactive-scientific-application pair (Compute, out of scope here).",
+  "skills": [
+    {"name": "create-package", "use": "scaffold a new plugin with grok create"},
+    {"name": "prepare-package-for-claude", "use": "make an existing plugin easy for an agent to work on"},
+    {"name": "add-package-tests", "use": "package tests with @datagrok-libraries/test"},
+    {"name": "test-package", "use": "run grok test and read the results"},
+    {"name": "create-custom-viewer", "use": "a JsViewer: registration, properties, data events"},
+    {"name": "create-file-viewer", "use": "a viewer for a file extension in the file browser"},
+    {"name": "create-cell-renderer", "use": "a grid cell renderer for a semantic type"},
+    {"name": "create-custom-filter", "use": "a filter for the filter panel"},
+    {"name": "create-custom-view", "use": "a view of its own"},
+    {"name": "build-app", "use": "an application with routing"},
+    {"name": "add-info-panel", "use": "a context-panel panel for a semantic type"},
+    {"name": "create-semantic-type-detector", "use": "detect a semantic type in detectors.js"},
+    {"name": "add-curve-format", "use": "a new curve format for the Curves package"},
+    {"name": "cache-function-results", "use": "cache a function's results"},
+    {"name": "create-docker-container", "use": "a Docker container in a plugin"},
+    {"name": "create-script-handler", "use": "a handler for another scripting language"},
+    {"name": "datagrok-logging", "use": "logging from a plugin"},
+    {"name": "manage-credentials", "use": "package and connection credentials"},
+    {"name": "write-demo-script", "use": "a demo in the Demo app"},
+    {"name": "write-tutorial", "use": "an interactive tutorial"}
+  ]
+}

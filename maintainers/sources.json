@@ -1,0 +1,34 @@
+{
+  "about": "What each harness document summarizes, per repository, and the commit it was last checked against. dg-refresh-harness reads the changes since lastChecked in these paths. Paths are relative to each repository's root.",
+  "lastChecked": {
+    "public": "a37b5b929c",
+    "help": "b49a82a337",
+    "core": "cbf74b70d5",
+    "private": "78eb95aaba",
+    "date": "2026-12-10"
+  },
+  "documents": {
+    "CLAUDE.md": {"public": ["CLAUDE.md", ".claude/skills", ".claude/rules", "tools/CHANGELOG.md"]},
+    "scripts/public-skills.json": {"public": [".claude/skills"]},
+    "docs/workspace.md": {"public": ["libraries", "packages/ApiSamples", "tools", "js-api"], "help": ["develop"]},
+    "docs/platform.md": {"public": ["js-api/src", "tools/bin/commands/publish.ts"], "help": ["develop/develop.md", "develop/function-roles.md"]},
+    "docs/reuse.md": {"public": ["packages/ApiSamples/scripts", "tools/bin/commands/server.ts"]},
+    "docs/examples.md": {"public": ["packages/*/src/package.ts", "js-api/src/decorators/functions.ts", "build-config", "tools/plugins/func-gen-plugin.js"], "help": ["develop/advanced/decorators.md", "develop/function-roles.md"]},
+    "docs/recipes/identifiers.md": {"public": ["libraries/db-explorer", "packages/Chembl/src", "packages/Grit/src"], "help": ["develop/how-to/db/register-identifiers.md"]},
+    "docs/recipes/files.md": {"public": ["packages/EpsViewer", "packages/Jmp", "packages/Arrow", "packages/Plates/src/package.ts"], "help": ["develop/how-to/files"]},
+    "docs/recipes/viewers.md": {"public": ["packages/Datagrid", "js-api/src/viewer.ts", "packages/Charts/src/viewers"], "help": ["develop/how-to/viewers"]},
+    "docs/recipes/panels-and-menus.md": {"public": ["packages/PubChemApi/src", "packages/PowerPack/src/package.ts", "packages/BiostructureViewer/detectors.js", "packages/Grokky/src/ai/ui.ts", "packages/EDA/src"], "help": ["develop/how-to/ui", "develop/how-to/grid"]},
+    "docs/recipes/apps-and-settings.md": {"public": ["packages/MolTrack/src/package.ts", "packages/KnimeLink", "packages/Chembl/src/settings.ts"], "help": ["develop/how-to/apps", "develop/how-to/views"]},
+    "docs/recipes/renderers-and-types.md": {"public": ["packages/Plates/src/plate", "packages/PowerGrid/src/cell-types", "packages/Widgets/src/filters", "packages/Charts/detectors.js"], "help": ["develop/how-to/grid", "develop/how-to/functions"]},
+    "docs/recipes/data-access.md": {"public": ["packages/SureChembl", "packages/Samples", "packages/ApiTests/dockerfiles", "packages/Boltz1/src/utils"], "help": ["develop/how-to/db", "develop/how-to/packages"]},
+    "docs/ui-u2.md": {"public": ["libraries/u2/AGENTS.md", "libraries/u2/README.md", "libraries/u2/docs", "libraries/u2/src/index.ts", "packages/Datagrid"]},
+    "docs/testing.md": {"public": ["libraries/bdd", "libraries/test/src/test.ts", "tools/bin/commands/test.ts", "tools/bin/utils/test-utils.ts", "libraries/u2/src/testing"], "help": ["develop/how-to/tests"]},
+    "docs/pitfalls.md": {"public": ["tools/CHANGELOG.md", "libraries/bdd/README.md", "libraries/u2/AGENTS.md"]},
+    "docs/domains/chem.md": {"private": ["plugins/chem/Chem/src/package.ts", "plugins/chem/Chem/src/package.g.ts", "plugins/chem/Chem/CHANGELOG.md", "plugins/chem/Chem/CLAUDE.md", "plugins/chem/Chem/src/engine/README.md"], "public": ["js-api/src/chem.ts", "packages/ApiSamples/scripts/domains/chem"]},
+    "docs/domains/bio.md": {"private": ["plugins/bio/Bio/src/package.ts", "plugins/bio/Bio/src/package.g.ts", "plugins/bio/Bio/CHANGELOG.md"], "public": ["libraries/bio/src", "packages/ApiSamples/scripts/domains/bio"]},
+    "docs/domains/helm.md": {"private": ["plugins/bio/Helm/src/package.ts", "plugins/bio/Helm/src/package.g.ts", "plugins/bio/Helm/CHANGELOG.md"], "public": ["libraries/bio/src/helm", "packages/ApiSamples/scripts/domains/helm"]},
+    "docs/domains/peptides.md": {"private": ["plugins/bio/Peptides/src/package.g.ts", "plugins/bio/Peptides/CHANGELOG.md"], "public": ["packages/ApiSamples/scripts/domains/peptides"]},
+    "docs/domains/sequence-translator.md": {"private": ["plugins/bio/SequenceTranslator/src/package.g.ts", "plugins/bio/SequenceTranslator/CHANGELOG.md"], "public": ["packages/ApiSamples/scripts/domains/sequence-translator"]},
+    "docs/domains/curves.md": {"public": ["packages/Curves", "libraries/statistics/src/fit", "packages/ApiSamples/scripts/domains/curves"]}
+  }
+}

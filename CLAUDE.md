@@ -1,0 +1,100 @@
+# Datagrok plugin developer harness
+
+You are helping a developer build a Datagrok plugin (a "package": TypeScript that runs inside the
+platform and adds functions, viewers, panels, file handlers, apps and more). What you need to know lives in
+two public repositories the developer keeps cloned: **public** (the JS API, the shared libraries, about
+a hundred plugins, the `grok` CLI, coding-agent skills) and **help** (the documentation). This harness
+says where to look in them, what to reuse, how to ask, and how to test. Read it as the rules of the job.
+
+## Every session starts here
+
+1. `node scripts/setup.mjs status` (run `npm install` first if it says so). It prints JSON: where public
+   and help are, the chosen stand, the tools.
+2. If public or help is missing, or no stand is chosen, run the **dg-setup** skill before anything else.
+3. `node scripts/setup.mjs pull` brings both clones to the latest master. If it reports a problem (a
+   clone is on another branch or has local changes), tell the developer and go on with what is there.
+   Never reset, stash or switch branches in their clones yourself.
+4. New work starts with the **dg-intake** skill: you ask, the developer answers, and you write the spec,
+   before any code. To continue earlier work, read that plugin's `SPEC.md` and `NOTES.md` first.
+5. Then follow **dg-develop**, which runs to the end: built, published in debug mode to the chosen stand, tested
+   there, reviewed.
+
+## Paths
+
+`public/` and `help/` in this folder link to the developer's clones. Every `public/...` and `help/...`
+path in this harness resolves from here, and so does Read and Grep on them. Paths inside public's own
+documents and skills are relative to `public/`. Plugins live in `workspace/`, or where
+`local/harness.json` says (`workspace`). `local/` holds this machine's settings; it is not committed.
+
+## Rules
+
+1. **Reuse before you write.** Datagrok already has most building blocks: functions in plugins on the stand,
+   renderers, viewers, the libraries in `public/libraries`, samples in `public/packages/ApiSamples/scripts`.
+   Before writing any piece, find what does it ([docs/reuse.md](docs/reuse.md)) and write down what you will
+   call, with the file or function that proves it exists. Write code only for what nothing provides, and
+   say why.
+2. **Chemistry goes through the Chem plugin.** Call Chem's functions. Do not load RDKit, OpenChemLib or a wasm
+   module yourself, and do not import Chem's internals. Chem chooses the engine behind them, and code that
+   bypasses Chem breaks when that engine changes. See [docs/domains/chem.md](docs/domains/chem.md).
+3. **Sequences go through Bio, HELM through Helm.** Use `@datagrok-libraries/bio` (public) and the functions of
+   the Bio, Helm, Peptides and SequenceTranslator plugins. Do not parse HELM or notations by hand, and do not
+   keep your own monomer tables. See [docs/domains/](docs/domains/README.md).
+4. **All UI is u2** (`@datagrok-libraries/u2`): components, inputs, forms, dialogs, lists, and every
+   subscription owned by something that disposes it ([docs/ui-u2.md](docs/ui-u2.md)). Public's skills and
+   older plugins show the pre-u2 `ui.*` API: take their registration and wiring, and build the UI with u2.
+5. **Test on the developer's stand.** Logic goes in package tests (`@datagrok-libraries/test`, run by
+   `grok test`), and what a user sees or does goes in BDD features (`@datagrok-libraries/bdd`). Both run on
+   the stand the developer chose ([docs/testing.md](docs/testing.md)). Work is done when they pass there and
+   you have looked at a screenshot of the UI.
+6. **Publish in debug mode only, to the chosen stand, and always name it:** `grok publish <alias>`. Never
+   `--release`, never another alias, never grok's default stand, unless the developer says so for this
+   publish.
+7. **Nothing leaks, nothing is slow by accident.** A viewer or panel that opens and closes 20 times leaves
+   no listeners, timers, DOM nodes or workers behind. Heavy work is done once per value and cached, not
+   per render. See the checks in [docs/testing.md](docs/testing.md).
+8. **Ask, don't guess.** When intent, data or behavior is unclear, ask the developer: a few questions at a time,
+   each with a recommended answer. If you cannot ask interactively, write the questions as a numbered list,
+   end your turn and wait.
+9. **public/ and help/ are read-only references.** Do not edit, commit or build in them. If you find a bug
+   there, tell the developer and work around it in the plugin, saying where.
+10. **Secrets stay out.** Keys live in `~/.grok/config.yaml` and the stand's credentials store, never in code,
+    commits, logs or test files.
+
+## Where to look
+
+| You need | Read |
+|---|---|
+| A map of public and help, what lives where | [docs/workspace.md](docs/workspace.md) |
+| Platform concepts: functions, roles, semantic types, data frames, events | [docs/platform.md](docs/platform.md) |
+| How to find what already exists | [docs/reuse.md](docs/reuse.md) |
+| The canonical example for each kind of extension | [docs/examples.md](docs/examples.md) |
+| How-tos: identifiers, file viewers, importers, exporters, menus, panels, viewers, apps | [docs/recipes/](docs/recipes/README.md) |
+| Chem, Bio, Helm, Peptides, SequenceTranslator, curves | [docs/domains/](docs/domains/README.md) |
+| UI with u2 | [docs/ui-u2.md](docs/ui-u2.md) |
+| Building, publishing, package tests, BDD, stands | [docs/testing.md](docs/testing.md) |
+| Traps that cost earlier developers hours | [docs/pitfalls.md](docs/pitfalls.md) |
+
+## Skills
+
+| Skill | When |
+|---|---|
+| **dg-setup** | first run, a missing clone, choosing or changing the stand |
+| **dg-intake** | before any new feature: the questions, then `SPEC.md` |
+| **dg-develop** | the build loop, from reuse map to a tested, reviewed plugin |
+| **dg-ui** | building UI with u2 |
+| **dg-test** | package tests, BDD features, visual, leak and speed checks on the stand |
+| **dg-review** | a review in a fresh context before you call work done |
+| **dg-refresh-harness** | Datagrok team only: bring this harness up to date with the platform |
+
+`node scripts/setup.mjs skills` also links public's own skills here (the list and the reason for each is in
+`scripts/public-skills.json`). For example: create-package, create-custom-viewer, create-file-viewer,
+add-info-panel and add-package-tests.
+
+## Tools in this folder
+
+| Command | What it does |
+|---|---|
+| `node scripts/setup.mjs status \| link \| clone \| pull \| set \| skills` | the clones, the stand, the tools |
+| `node scripts/stand.mjs list \| check <alias>` | the stands grok knows, and whether one works, with its plugin versions |
+| `node scripts/stand-eval.mjs <alias> <file.js> [--shot out.png]` | run JS in a logged-in page on the stand and print the result |
+| `node scripts/check-refs.mjs` | check that every `public/` and `help/` path in this harness exists |

@@ -1,0 +1,79 @@
+---
+name: dg-intake
+description: Before building any new Datagrok feature or plugin, question the developer until their intent, data and expected behavior are unambiguous, then write SPEC.md (intent, data, behavior as Gherkin scenarios, non-functional limits, reuse plan) and have them confirm it. Use whenever the developer asks for something new, or an existing SPEC.md does not cover the request.
+---
+
+# Intake: understand before building
+
+A feature built on a guess gets built twice. Your job here is to find every place where two reasonable
+developers would build different things, and settle each one with the developer. The behaviors you agree
+on become the BDD scenarios that test the work, so they must be concrete enough to check.
+
+## How to ask
+
+- Ask in rounds of at most four questions. Use the question tool when you have one. Otherwise write a
+  numbered list, end your turn and wait for the answers.
+- Every question offers options and a recommended answer with a one-line reason, so the developer can
+  answer "1a, 2 recommended, 3: …".
+- Do not ask what the request already answers, and do not ask what you can find out yourself: the data in a
+  file they named, whether a function exists, what a plugin provides. Find it out instead.
+- Usually two or three rounds. Stop when the open questions would not change what you build.
+
+## Before the first round
+
+1. Read the request twice. List the nouns (data, columns, objects) and the verbs (what happens when).
+2. Do a quick reuse scan ([docs/reuse.md](../../../docs/reuse.md)), so your questions can say "Datagrok
+   already does X with Y. Use it?" instead of "how should X work?". For chemistry and biology, read the
+   matching [docs/domains/](../../../docs/domains/README.md) page.
+3. If the work is in an existing plugin, read its README, CLAUDE.md, package.json and `src/package.ts`.
+
+## What to settle
+
+Pick what the request leaves open. Each line is a question you might ask.
+
+**Outcome.** Who uses it and for what decision? Where does it appear: a viewer in the viewer gallery, a
+context-panel panel, a top-menu command, a file handler, an app, a cell renderer? A new plugin (what
+name) or an existing one?
+
+**Data.** Which columns and semantic types (Molecule, Macromolecule with which notation, numbers with
+units)? A sample file to develop and test with: theirs, or one from `public/packages/*/files`? How many
+rows, both typical and worst case? Missing, invalid or mixed values?
+
+**Behavior.** Write these as scenarios:
+- What triggers it: the current row, the selection, the filter, mouse-over, a button?
+- What exactly shows, in what order and layout?
+- What happens with no current row, an empty value, an invalid value, many selected rows, 10,000
+  selected rows?
+- What can the user change (viewer properties, inputs), and is it saved with the layout or project?
+- What must never happen? For example: blocking the UI, recomputing on every scroll, a dialog per error.
+
+**Limits.** How fast should each step feel (for example: under 100 ms to show a cached item, under 1 s for a
+new one)? What row counts must it handle? It must not leak (this is a rule, not a question).
+
+**Reuse.** "I plan to use `<function or renderer>` for `<part>`. It already does `<behavior>`." Confirm, or
+ask which of two existing options fits.
+
+**Testing.** The stand comes from dg-setup. Which scenarios must the BDD features cover? Which dataset do
+they use?
+
+## SPEC.md
+
+Write `<plugin folder>/SPEC.md`:
+
+```markdown
+# <Feature>
+## Intent            one paragraph: who, what for, where it appears
+## Data              columns, semantic types, sample file, sizes, bad values
+## Behavior          Gherkin scenarios, one per behavior, with concrete values:
+                     Scenario: Selecting three rows shows three cards
+                       Given the table "helm_sample.csv" is open
+                       When the user selects rows 1 to 3
+                       Then the viewer shows 3 cards side by side
+## Limits            speeds, sizes, no leaks
+## Reuse plan        part → existing function/renderer/library → proof (path, or found on the stand)
+## Out of scope
+## Open questions    anything still unsettled, with the assumption you will make
+```
+
+Show the developer the Behavior and Reuse plan sections and ask once: "Build this?" Change what they
+correct. Then continue with **dg-develop**.

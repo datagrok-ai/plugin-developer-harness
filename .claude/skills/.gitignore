@@ -1,0 +1,4 @@
+# public's skills are linked here by `node scripts/setup.mjs skills`; only the harness's own are committed
+/*
+!/.gitignore
+!/dg-*/

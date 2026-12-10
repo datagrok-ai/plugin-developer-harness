@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+// Sets up and checks the harness: where the public and help clones are, the links to them, the
+// public skills linked into .claude/skills, and the tools. Everything it learns goes to
+// local/harness.json (not committed). Prints JSON, so an agent can read the result.
+//
+//   node scripts/setup.mjs status                      what is set up, what is missing
+//   node scripts/setup.mjs link --public <dir> --help <dir>
+//                                                      use existing clones (either flag alone works)
+//   node scripts/setup.mjs clone --into <dir> [--depth 1] [--only public|help]
+//                                                      clone what is missing into <dir>, then link
+//   node scripts/setup.mjs pull                        bring both clones to the latest master
+//   node scripts/setup.mjs set --stand <alias> [--workspace <dir>]
+//   node scripts/setup.mjs skills                      link the public skills listed in scripts/public-skills.json
+
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const localDir = path.join(root, 'local');
+const configPath = path.join(localDir, 'harness.json');
+const REPOS = {
+  public: {url: 'https://github.com/datagrok-ai/public.git', marker: 'js-api/package.json'},
+  help: {url: 'https://github.com/datagrok-ai/help.git', marker: 'develop'},
+};
+// The branch each clone follows: master, unless HARNESS_PUBLIC_BRANCH / HARNESS_HELP_BRANCH name another
+// (for testing the harness against unmerged changes).
+const branchOf = (name) => process.env[`HARNESS_${name.toUpperCase()}_BRANCH`] || 'master';
+
+function readConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function writeConfig(config) {
+  fs.mkdirSync(localDir, {recursive: true});
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
+}
+
+function args(list) {
+  const out = {};
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].startsWith('--')) {
+      const next = list[i + 1];
+      out[list[i].slice(2)] = next === undefined || next.startsWith('--') ? true : (i++, next);
+    }
+  }
+  return out;
+}
+
+function git(dir, ...gitArgs) {
+  return execFileSync('git', ['-C', dir, ...gitArgs], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    env: {...process.env, GIT_TERMINAL_PROMPT: '0'}}).trim();
+}
+
+function tryRun(cmd, cmdArgs) {
+  try {
+    return execFileSync(cmd, cmdArgs, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+      shell: process.platform === 'win32'}).trim();
+  } catch {
+    return null;
+  }
+}
+
+function expand(dir) {
+  return path.resolve(dir.startsWith('~') ? path.join(os.homedir(), dir.slice(1)) : dir);
+}
+
+/** Whether `dir` is a clone of `name`: a git work tree holding the repo's marker file. */
+function isClone(name, dir) {
+  if (!dir || !fs.existsSync(path.join(dir, REPOS[name].marker)))
+    return false;
+  try {
+    git(dir, 'rev-parse', '--is-inside-work-tree');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Points <root>/<name> at the clone: a symlink, or a junction on Windows (no admin needed). */
+function linkRepo(name, target) {
+  const link = path.join(root, name);
+  try {
+    const stat = fs.lstatSync(link);
+    if (!stat.isSymbolicLink())
+      throw new Error(`${link} exists and is not a link; move it away first`);
+    fs.unlinkSync(link);
+  } catch (e) {
+    if (e.code !== 'ENOENT')
+      throw e;
+  }
+  fs.symlinkSync(target, link, process.platform === 'win32' ? 'junction' : 'dir');
+}
+
+function repoState(name, dir) {
+  if (!isClone(name, dir))
+    return {ok: false, path: dir ?? null, problem: dir ? 'not a clone of ' + REPOS[name].url : 'not set'};
+  const branch = git(dir, 'rev-parse', '--abbrev-ref', 'HEAD');
+  const dirty = git(dir, 'status', '--porcelain', '--untracked-files=no') !== '';
+  const head = git(dir, 'log', '-1', '--format=%h %cs %s');
+  let linked = false;
+  try {
+    linked = fs.realpathSync(path.join(root, name)) === fs.realpathSync(dir);
+  } catch {}
+  return {ok: true, path: dir, linked, branch, dirty, head};
+}
+
+function pull(name, dir) {
+  const state = repoState(name, dir);
+  if (!state.ok)
+    return state;
+  const branch = branchOf(name);
+  git(dir, 'fetch', 'origin', branch);
+  const behind = Number(git(dir, 'rev-list', '--count', `HEAD..origin/${branch}`));
+  if (behind === 0)
+    return {...state, pulled: `already at origin/${branch}`};
+  if (state.branch !== branch || state.dirty)
+    return {...state, behind, pulled: false,
+      problem: `on ${state.branch}${state.dirty ? ' with local changes' : ''}: not pulled; ask the developer`};
+  git(dir, 'merge', '--ff-only', `origin/${branch}`);
+  return {...repoState(name, dir), pulled: `${behind} new commits`};
+}
+
+function linkSkills() {
+  const list = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'public-skills.json'), 'utf8'));
+  const skillsDir = path.join(root, '.claude', 'skills');
+  const linked = [];
+  const missing = [];
+  for (const {name} of list.skills) {
+    const target = path.join(root, 'public', '.claude', 'skills', name);
+    if (!fs.existsSync(path.join(target, 'SKILL.md'))) {
+      missing.push(name);
+      continue;
+    }
+    const link = path.join(skillsDir, name);
+    try {
+      fs.unlinkSync(link);
+    } catch {}
+    // relative on macOS and Linux, so the link survives moving the harness folder
+    fs.symlinkSync(process.platform === 'win32' ? target : path.relative(skillsDir, target), link,
+      process.platform === 'win32' ? 'junction' : 'dir');
+    linked.push(name);
+  }
+  return {linked, missing};
+}
+
+function tools() {
+  const node = process.versions.node;
+  const grok = tryRun('grok', ['--version']);
+  const latestGrok = tryRun('npm', ['view', 'datagrok-tools', 'version']);
+  let playwright = null;
+  try {
+    playwright = JSON.parse(fs.readFileSync(path.join(root, 'node_modules', 'playwright', 'package.json'), 'utf8')).version;
+  } catch {}
+  const problems = [];
+  const [major, minor] = node.split('.').map(Number);
+  if (major < 22 || (major === 22 && minor < 12))
+    problems.push(`node ${node} is too old: the grok CLI needs Node 22.12 or later`);
+  if (!grok)
+    problems.push('the grok CLI is missing: npm install -g datagrok-tools');
+  else if (latestGrok && grok.split(/\s/).pop() !== latestGrok)
+    problems.push(`grok ${grok} is not the latest (${latestGrok}): npm install -g datagrok-tools@latest`);
+  if (!playwright)
+    problems.push('harness scripts need their packages: run npm install in the harness folder');
+  return {node, git: tryRun('git', ['--version']), grok, latestGrok, playwright, problems};
+}
+
+function status() {
+  const config = readConfig();
+  return {
+    config: configPath,
+    public: repoState('public', config.public),
+    help: repoState('help', config.help),
+    stand: config.stand ?? null,
+    workspace: config.workspace ?? null,
+    tools: tools(),
+  };
+}
+
+const [command = 'status', ...rest] = process.argv.slice(2);
+const opts = args(rest);
+let result;
+try {
+  if (command === 'status')
+    result = status();
+  else if (command === 'link') {
+    const config = readConfig();
+    for (const name of ['public', 'help']) {
+      if (typeof opts[name] !== 'string')
+        continue;
+      const dir = expand(opts[name]);
+      if (!isClone(name, dir))
+        throw new Error(`${dir} is not a clone of ${REPOS[name].url} (no ${REPOS[name].marker})`);
+      config[name] = dir;
+      linkRepo(name, dir);
+    }
+    writeConfig(config);
+    result = {...status(), skills: fs.existsSync(path.join(root, 'public')) ? linkSkills() : null};
+  } else if (command === 'clone') {
+    if (typeof opts.into !== 'string')
+      throw new Error('clone needs --into <dir>');
+    const into = expand(opts.into);
+    fs.mkdirSync(into, {recursive: true});
+    const config = readConfig();
+    const names = opts.only ? [opts.only] : ['public', 'help'];
+    for (const name of names) {
+      if (isClone(name, config[name]))
+        continue;
+      const dir = path.join(into, name);
+      if (!isClone(name, dir)) {
+        const cloneArgs = ['clone', '--branch', branchOf(name)];
+        cloneArgs.push(...(opts.depth ? ['--depth', String(opts.depth)] : ['--filter=blob:none']));
+        execFileSync('git', [...cloneArgs, REPOS[name].url, dir], {stdio: 'inherit',
+          env: {...process.env, GIT_TERMINAL_PROMPT: '0'}});
+      }
+      config[name] = dir;
+      linkRepo(name, dir);
+    }
+    writeConfig(config);
+    result = {...status(), skills: linkSkills()};
+  } else if (command === 'pull') {
+    const config = readConfig();
+    result = {public: pull('public', config.public), help: pull('help', config.help)};
+    config.pulledAt = new Date().toISOString();
+    writeConfig(config);
+  } else if (command === 'set') {
+    const config = readConfig();
+    if (typeof opts.stand === 'string')
+      config.stand = opts.stand;
+    if (typeof opts.workspace === 'string')
+      config.workspace = expand(opts.workspace);
+    writeConfig(config);
+    result = status();
+  } else if (command === 'skills')
+    result = linkSkills();
+  else
+    throw new Error(`unknown command "${command}": status | link | clone | pull | set | skills`);
+} catch (e) {
+  console.log(JSON.stringify({error: e.message}, null, 2));
+  process.exit(1);
+}
+console.log(JSON.stringify(result, null, 2));

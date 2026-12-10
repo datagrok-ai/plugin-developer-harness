@@ -1,0 +1,81 @@
+# UI with u2
+
+Every piece of UI a plugin builds is u2 (`@datagrok-libraries/u2`, on npm). u2 gives you components,
+inputs, forms, dialogs, menus, virtualized lists and grids, and one ownership model. Everything is built
+inside an owner and disposed with it, so nothing outlives the viewer, panel or view that showed it.
+
+Public's skills, help's how-tos and most older plugins build UI with the pre-u2 `ui.*` API. Take their
+registration and wiring (how a viewer, panel or app is declared), and build what the user sees with u2.
+
+## Read, in this order
+
+1. `public/libraries/u2/AGENTS.md`: the ten ideas and the rules, each with a right and a wrong example. It is
+   short; read all of it before writing UI.
+2. `public/libraries/u2/docs/samples/README.md`: copy-ready code for the everyday jobs. The samples include
+   `virtual-list.ts`, `card.ts`, `dialog-form.ts`, `property-form.ts`, `app-view.ts`, `table-view-chrome.ts`,
+   `menus.ts`, `notify.ts`, `async-search.ts`, `dataframe-binding.ts` and `master-detail.ts`, all in
+   `public/libraries/u2/docs/samples/`.
+3. `public/libraries/u2/docs/recipes/`: picking between neighbours (`forms-and-details.md`, `catalog-table.md`,
+   `shell-integration.md`, `list-item-rendering.md`).
+4. `public/libraries/u2/README.md`: each rule with its reasons, and the testing kit.
+5. `public/libraries/u2/src/dg/README.md`: how u2 meets the platform (views, docking, panels, `host()`).
+6. `public/libraries/u2/manifest.json`: each component's use, when to use it, and what it is not for.
+
+The npm package ships `AGENTS.md`, `README.md`, `docs/` and `manifest.json`, so inside a plugin they are also
+under `node_modules/@datagrok-libraries/u2/`.
+
+## The reference viewer: Datagrid
+
+`public/packages/Datagrid/` is a `DG.JsViewer` built on u2. Copy its shape for any viewer.
+`public/packages/Datagrid/src/viewer/data-grid-viewer.ts` shows it:
+
+- `onTableAttached` opens a `Scope.root(...)` that owns everything built for the table: a `component` with
+  `self.subscribe(df.onX, ...)` for every platform event. `detach` disposes that scope, clears the DOM and
+  removes status providers. The platform keeps a closed viewer object alive, so `detach` must let go of
+  everything.
+- `this.root.replaceChildren(control.root)` mounts the u2 control.
+- `addStatusProvider('<name>', () => ({values: {...}}))` reports what the viewer shows, so BDD features and
+  tests can read it. `isRenderPending` and `onRendered` let tests wait for drawing instead of sleeping.
+- The cards are a u2 `VirtualGrid` (`public/packages/Datagrid/src/viewer/card-view.ts`). Molecules are drawn
+  on the cards through Chem (`public/packages/Datagrid/src/cards/structure.ts`).
+- `public/packages/Datagrid/CLAUDE.md`, section "Platform traps": read it before writing a viewer. It covers
+  viewers kept after closing, detach before re-attach, and property labels.
+
+## Shapes
+
+| You build | With | Example |
+|---|---|---|
+| a viewer | `DG.JsViewer` + `Scope.root` in `onTableAttached`, disposed in `detach` | Datagrid, above |
+| a context-panel panel | a function with the `panel` role returning `DG.Widget.fromRoot(host(myComponent()))`. `host()` from `@datagrok-libraries/u2/dg` disposes it when the panel closes | `public/libraries/u2/src/dg/README.md`, the "host" lines |
+| a view or app | `grok.shell.addView(ViewHost.create({name, content: () => myApp()}).view)`; an app home starts with `AppHeader` | `public/libraries/u2/docs/samples/app-view.ts`, `app-header.ts` |
+| something docked beside a table view | `ViewHost.of(tableView).dock(control, 'right', {title})` | `public/libraries/u2/docs/samples/table-view-chrome.ts` |
+| a dialog | u2 `Dialog`, `confirmDialog` | `public/libraries/u2/docs/samples/dialog-form.ts`, `confirm.ts` |
+| a file viewer | a u2 control in a `ViewHost` | `public/packages/Jmp/src/formats/jmp/jmp-viewer.ts` |
+| a list of many items | `VirtualList` (vertical rows, fixed height) | `public/libraries/u2/docs/samples/virtual-list.ts` |
+| cards side by side | `VirtualGrid` (fixed-size cells; as many per row as fit, rows virtualized) | `public/packages/Datagrid/src/viewer/card-view.ts` |
+| a table of records | `CatalogTable` / `DataTable` | `public/libraries/u2/docs/samples/catalog-table.ts`, `data-table.ts` |
+| a picker of a column or table | `columnInput`, `tableInput` from `@datagrok-libraries/u2/dg` | u2 `AGENTS.md` rules |
+
+u2 has **no horizontal virtual list**. `VirtualList`, `VirtualGrid`, `DataTable` and `VirtualTree` all
+virtualize vertically. For cards side by side use `VirtualGrid`. For one row that scrolls sideways, either say
+that u2 lacks it and build the closest owned component, or use a `VirtualGrid` one row high. Never subclass
+or patch u2's internals.
+
+## Drawing inside u2 controls
+
+Canvas drawing is not u2's job. A card draws with the platform's renderers onto a canvas or element the card
+owns: molecules through Chem ([domains/chem.md](domains/chem.md)), HELM through Helm
+([domains/helm.md](domains/helm.md)), curves through Curves ([domains/curves.md](domains/curves.md)). Draw
+only what is visible (a `VirtualGrid` or `VirtualList` cell renders when it is shown). Cache what is expensive
+per value, not per cell, and bound the cache.
+
+## Checks
+
+- `grok test` runs a package that depends on u2 in strict mode, so a u2 misuse fails the test.
+- `@datagrok-libraries/u2/testing`: `u2test(body)` fails a test that leaves a scope, timer or listener live.
+  `mount`, `user.click` and `byName` drive the UI as a user would. See `public/libraries/u2/README.md`, section
+  "Testing". Datagrid's tests use it: `public/packages/Datagrid/src/tests/`.
+- In the browser, `localStorage['u2.debug'] = '1'` turns on usage warnings, and `DG.U2.Usage.mode = 'throw'`
+  makes them throw.
+- `leakReport()` from `@datagrok-libraries/u2/dg` lists live scopes. [testing.md](testing.md) has the leak check
+  to run before calling work done.

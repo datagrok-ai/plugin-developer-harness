@@ -1,0 +1,10 @@
+# set up per machine by scripts/setup.mjs
+/local/
+/public
+/help
+/workspace/*
+!/workspace/README.md
+node_modules/
+.DS_Store
+*.log
+test-results/

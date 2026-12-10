@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node scripts/setup.mjs status)",
+      "Bash(node scripts/stand.mjs list)",
+      "Bash(node scripts/stand.mjs check *)",
+      "Bash(node scripts/stand-eval.mjs *)",
+      "Bash(node scripts/check-refs.mjs*)"
+    ],
+    "ask": [
+      "Bash(grok publish * --release*)",
+      "Bash(grok publish --release*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-edits.mjs\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
