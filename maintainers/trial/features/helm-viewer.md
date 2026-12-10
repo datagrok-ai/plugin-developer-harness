@@ -14,7 +14,8 @@ Details you have in mind, to give when asked:
   from 0 (the whole sequence) to one less than the number of monomers, and y is the mass of what remains.
 - One card per row: the HELM picture, the molecule, and the curve, stacked in the card.
 - With no selection, one card for the current row. With a selection, one card per selected row, side by
-  side, scrolling sideways when they do not fit. Hundreds of selected rows must stay smooth.
+  side. One row scrolling sideways would be nice; cards wrapping into rows that scroll down are fine too, if that is
+  what Datagrok's own lists do. Hundreds of selected rows must stay smooth.
 - An empty or invalid HELM shows a short message in its card instead of breaking the viewer.
 - It is a viewer you add to a table view like any other viewer.
 
