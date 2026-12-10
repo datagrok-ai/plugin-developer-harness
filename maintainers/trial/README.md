@@ -23,11 +23,17 @@ prompts bypassed: run the trial only on a machine and a stand where that is acce
 
 ```bash
 node maintainers/trial/run-trial.mjs --feature maintainers/trial/features/helm-viewer.md \
-  --stand <alias> --out <new empty folder> [--harness <git url or folder>] [--claude <claude binary>]
+  --stand <alias> --out ~/harness-trials/<name> [--harness <git url or folder>] [--claude <claude binary>]
+# an extension of what a finished trial built:
+node maintainers/trial/run-trial.mjs --feature maintainers/trial/features/helm-viewer-monomer-highlight.md \
+  --stand <alias> --out ~/harness-trials/<that trial> --reuse
 ```
 
 `--harness` defaults to this folder. Commit first: the trial clones it, so uncommitted changes are not
 in the trial. Pass the GitHub URL to test what outside developers get.
+
+On macOS, keep `--out` out of Desktop, Documents and Downloads. In those folders every browser or tool the agents
+start asks for permission in a dialog, which stalls an unattended run.
 
 Read afterwards:
 - `transcript.md`: the whole conversation;

@@ -17,7 +17,11 @@
 //   node maintainers/trial/run-trial.mjs --feature maintainers/trial/features/helm-viewer.md --stand <alias>
 //        --out <empty dir> [--harness <git url or dir>] [--claude <binary>] [--rounds 40]
 //        [--turn-timeout-min 180] [--fix-rounds 1] [--env NAME=value,NAME=value] [--deny <dir>,<dir>] [--no-sandbox]
-//        [--reuse]
+//        [--reuse] [--browsers <dir>]
+//
+// Put --out outside Desktop, Documents and Downloads (e.g. ~/harness-trials/<name>): on macOS anything the agents
+// start in those folders asks for permission in a dialog. --browsers (default: next to --out) is the Playwright
+// browser cache the trials share.
 //
 // --reuse: --out is an earlier trial's folder. Its sandbox, clones and plugins stay; its harness clone is updated
 // to the latest; new agents get the new feature (an extension of what was built). Transcript and reviews are
@@ -79,13 +83,21 @@ fs.writeFileSync(path.join(home, '.grok', 'config.yaml'),
   yaml.dump({servers: {[opts.stand]: sandboxServer}, default: opts.stand}), {mode: 0o600});
 
 const realHome = os.homedir();
+const browsersDir = path.resolve(opts.browsers && opts.browsers !== true ? opts.browsers :
+  path.join(path.dirname(out), '.playwright-browsers'));
+fs.mkdirSync(browsersDir, {recursive: true});
+if (process.platform === 'darwin' && /^\/Users\/[^/]+\/(Desktop|Documents|Downloads)\//.test(out + '/'))
+  console.error('Warning: --out is in a folder macOS protects (Desktop, Documents, Downloads): every new browser and ' +
+    'tool the agents start there asks for permission in a dialog. Put trials elsewhere, e.g. ~/harness-trials/<name>.');
 const envFile = path.join(out, 'env.sh');
 const keep = (name, value) => value ? `export ${name}=${JSON.stringify(value)}\n` : '';
 fs.writeFileSync(envFile,
   `export HOME=${JSON.stringify(home)}\n` +
   // npm's cache only adds content, so it is shared. Playwright's is not: its install deletes the browsers of
-  // installations it cannot see (the sandbox hides them), so the agents keep their own under the sandbox home.
+  // installations it cannot see (the sandbox hides them). So the trials share one cache of their own, next to the
+  // trial folders, never the maintainer's.
   keep('npm_config_cache', path.join(realHome, '.npm')) +
+  keep('PLAYWRIGHT_BROWSERS_PATH', browsersDir) +
   keep('PUPPETEER_SKIP_DOWNLOAD', process.env.PUPPETEER_SKIP_DOWNLOAD) +
   keep('PUPPETEER_EXECUTABLE_PATH', process.env.PUPPETEER_EXECUTABLE_PATH) +
   'export GIT_TERMINAL_PROMPT=0\n' +
@@ -99,7 +111,7 @@ if (process.platform === 'darwin' && !opts['no-sandbox']) {
   fs.mkdirSync(path.dirname(wrapper), {recursive: true});
   const chrome = 'chromium-*/chrome-mac*/"Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"';
   fs.writeFileSync(wrapper, `#!/bin/bash
-for c in "$HOME"/Library/Caches/ms-playwright/${chrome} "$REAL_HOME"/Library/Caches/ms-playwright/${chrome}; do
+for c in "$PLAYWRIGHT_BROWSERS_PATH"/${chrome} "$HOME"/Library/Caches/ms-playwright/${chrome} "$REAL_HOME"/Library/Caches/ms-playwright/${chrome}; do
   [ -x "$c" ] && exec "$c" --no-sandbox "$@"
 done
 echo "no Chromium found: run npx playwright install chromium" >&2; exit 1
@@ -140,6 +152,7 @@ ${denied.map((d) => `  (subpath ${JSON.stringify(d)})`).join('\n')}
 ${files.map((f) => `  (literal ${JSON.stringify(f)})`).join('\n')})
 (allow file-read-data file-write*
   (subpath ${JSON.stringify(out)})
+  (subpath ${JSON.stringify(browsersDir)})
   (regex #"^${escapeRe(`${h}/.claude/projects/${slug(out)}`)}")
   (regex #"^${escapeRe(`${tmp}/${slug(out)}`)}"))
 `);
