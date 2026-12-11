@@ -4,7 +4,7 @@
 // Use it to try an API before writing code, to check what a plugin exposes on the stand, or to
 // probe a published plugin (open a view, read the DOM, time something).
 //
-//   node scripts/stand-eval.mjs <alias> <file.js> [--arg <text>] [--viewport 1000x700] [--timeout 300] [--shot out.png] [--headed]
+//   node scripts/stand-eval.mjs <alias> <file.js> [--arg <text>] [--viewport 1000x700] [--scale 2] [--timeout 300] [--shot out.png] [--headed]
 //        [--chrome <path to a Chrome or Chromium binary>]
 //
 // --arg is passed to the code as `arg` (a string; JSON.parse it for structured input). scripts/probes/ has
@@ -77,7 +77,9 @@ const browser = await chromium.launch(launch);
 let exitCode = 0;
 try {
   const [vw, vh] = String(opts.viewport ?? '1600x1000').split('x').map(Number);
-  const context = await browser.newContext({viewport: {width: vw, height: vh}, deviceScaleFactor: 2});
+  // --scale is the screen's pixel density: 2 gives crisp screenshots; 1 is an ordinary screen, and what BDD runs at
+  const context = await browser.newContext({viewport: {width: vw, height: vh},
+    deviceScaleFactor: Number(opts.scale ?? 2)});
   await context.addCookies([{name: 'auth', value: token, url: webRoot}]);
   const page = await context.newPage();
   page.on('console', (m) => {

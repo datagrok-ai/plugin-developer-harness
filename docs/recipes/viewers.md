@@ -97,7 +97,8 @@ current), as with every built-in viewer. Do this whether or not the request ment
 
 - These events fire in bursts, for example while dragging a selection. Debounce, or rebuild only the items that
   changed, keyed by row index or value.
-- Hundreds of selected rows: put the items in a u2 `VirtualGrid` (cards side by side, as many per row as fit) or
+- Hundreds of selected rows: put the items in a u2 `VirtualGrid` (cards side by side, as many per row as fit; this
+  is what "side by side" means here, since u2 has no list that scrolls sideways) or
   `VirtualList` (vertical). Each cell renders only when it is visible. u2 has no horizontal virtual list, and a
   hand-written one is not the fallback ([../ui-u2.md](../ui-u2.md)).
 - A cell that scrolls back into view draws again. Keep what is costly to make (a converted molecule, a picture,

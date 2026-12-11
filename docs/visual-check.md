@@ -15,7 +15,9 @@ node scripts/stand-eval.mjs <alias> scripts/probes/viewer-states.js --shots <plu
   --arg '{"viewer": "<name>", "table": "<a file on the stand with real data>"}' --timeout 600
 ```
 
-Read every png it saves, and fix what looks wrong, as well as what the audit lists. It also lists numeric properties
+Read every png it saves, and fix what looks wrong, as well as what the audit lists. Run it again with `--scale 1`:
+screenshots are 2x by default, while ordinary screens and the BDD runner are 1x, and renderers can differ there (a
+trial's HELM drew at 2x and stayed blank at 1x). It also lists numeric properties
 without limits. Then add the states the probe cannot know: your edge values (the longest, a ring, an invalid one),
 hover and tooltips, and changes while the viewer is shown.
 

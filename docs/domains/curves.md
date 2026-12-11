@@ -116,7 +116,8 @@ Not verified here: `Curves:dataToCurves`, the Multi Curve Viewer (`MultiCurveVie
 7. **What is drawn depends on the size:** axes from 100×55 px, axis names from 180×140, title from 275×225,
    legend from 325×275 (`public/libraries/statistics/src/fit/const.ts`).
 8. **A y-axis name overlaps 4-digit tick labels** (1000, 1200): use a smaller unit (kDa) or leave `yAxisName` out.
-9. **The y-axis labels are the data's exact ends**, and lose their leading digits beyond about 6 characters
+9. **Self-computed axis ranges are padded** (an x axis from -0.75 for points from 0); set `minX` and `maxX` too.
+10. **The y-axis labels are the data's exact ends**, and lose their leading digits beyond about 6 characters
    (1350.56 shows as "350.56"). Set `minY` and `maxY` in `chartOptions` to round numbers.
 
 Verified on the local stand with Curves 1.13.4 (functions and behavior as above; the source read is 1.14.0).

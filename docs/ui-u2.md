@@ -61,6 +61,10 @@ virtualize vertically. Use what u2 has:
 - **cards side by side** (as many per row as fit, rows scrolling down): `VirtualGrid`;
 - **one card per line:** `VirtualList`.
 
+A `VirtualGrid` cell's width: compute it from the grid's width and your cell width, not from its `columns`
+signal, which can lag a resize by a layout pass (every card then gets the whole width for a moment and its
+drawings are cropped; found by a trial).
+
 Never write your own virtualized scroller: it is code that u2 already maintains, tests and keeps accessible.
 If the request asks for one row that scrolls sideways, tell the developer at intake that u2 has no such list.
 Recommend `VirtualGrid` (or `VirtualList`), and build the sideways strip only if they still want it after hearing

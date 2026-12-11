@@ -69,6 +69,11 @@ Traps:
   `expect(x === undefined, true)`.
 - **Wait, never sleep:** `await awaitCheck(() => condition, 'what was expected', 5000)`.
 - Clean up in `after`: close the views and tables a test opened, and delete what it created on the server.
+- The test library closes every view after each test, so a viewer made in `before` is gone by the second test.
+  Make what a test needs in that test. (`closeAll: false` is in public's source, not in the npm 1.4 release.)
+- Before a viewer's plugin has loaded, the platform shows a stand-in viewer that answers every property, so a
+  wait such as `typeof viewer.someGetter === 'boolean'` passes on it. Check a field only your viewer has
+  (Datagrid's tests find their viewer this way: `public/packages/Datagrid/src/tests/`).
 
 ## BDD features (what the user sees and does)
 
