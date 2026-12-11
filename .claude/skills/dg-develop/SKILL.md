@@ -8,7 +8,8 @@ description: The build loop for a Datagrok plugin feature. Goes from a confirmed
 Before you start: `node scripts/setup.mjs status` shows public, help and a stand, and the plugin folder has a
 `SPEC.md` the developer confirmed (otherwise run **dg-intake**). Work through the steps in order, unattended.
 - **Do not stop to ask** what the spec, the harness or a recommended default settles. Decide, and add it to
-  **Decisions** in `NOTES.md`: what you chose, the alternative, and why.
+  **Decisions** in `NOTES.md`: what you chose, the alternative, and why. When a later change replaces a decision,
+  edit that entry; the list is what holds now, not a history.
 - **Stop only at a checkpoint:** a change of scope, anything that alters or deletes the developer's data, anything
   that costs them (a global install, a release, a server setting), or being blocked on access only they can give.
   Ask in one message, with your recommendation, and wait.

@@ -38,6 +38,11 @@ renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
   A fixed height that clips the bottom (an axis, a button) is a defect. Make a viewer narrow with
   `grok.shell.tv.dockManager.dock(viewer, 'right', null, '', 0.2)`, or by setting `viewer.root.style.width`
   in a probe.
+- **Cards:** sized to their content, not stretched to the viewer: a typical docked viewer shows several. Each part
+  gets the space its content needs (a molecule's box follows the molecule's shape, a straight HELM chain a single
+  line), and a card is not mostly empty. Below the size a part needs, the part is hidden and the card says so in a
+  short line ("Structure hidden: widen the viewer"); see [recipes/viewers.md](recipes/viewers.md), "Below the size
+  an item was designed for". Curves draws its axes only from a minimum size ([domains/curves.md](domains/curves.md)).
 - **Panels and tooltips:** the context panel is narrow by default and the user widens it. Draw at the size you
   get, redraw on resize (do not scale a picture with CSS), and make a status line ("Unknown compound") read as a
   status, not as a value row. A tooltip fits its content without scrolling.

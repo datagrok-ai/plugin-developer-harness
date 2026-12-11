@@ -25,7 +25,7 @@ const all = [root, ...root.querySelectorAll('*')].filter(visible);
 const rootBox = root.getBoundingClientRect();
 const found = {cutOffText: [], ellipsized: [], clippedByContainer: [], outsideRoot: [], overlappingSiblings: [], tooSmallToClick: [],
   brokenImages: [], emptyIcons: [], hardCodedColors: [], drawingAtEdge: [], squeezedDrawing: [],
-  drawingLargerThanScroller: []};
+  drawingLargerThanScroller: [], mostlyEmpty: []};
 // the box an element can be seen in: the viewport, cut by every ancestor (above the root too) that does not show its
 // overflow. Sideways, a scroller counts too: text the user must scroll a panel sideways to read is cut off for them
 // (a context panel scrolls); up and down, only hidden or clip do.
@@ -96,6 +96,33 @@ for (const el of all) {
   const inline = el.getAttribute('style') ?? '';
   if (/(^|;)\s*(color|background(-color)?|border(-color)?)\s*:\s*(#|rgb)/i.test(inline))
     found.hardCodedColors.push({...describe(el), style: inline.slice(0, 100)});
+}
+// boxes that are mostly empty: big, with content (text, pictures) covering a small part of them. A card stretched to
+// the viewer, or a part given far more room than its drawing needs.
+const contentArea = (el) => {
+  let area = 0;
+  for (const c of el.querySelectorAll('canvas, img, svg, input, button')) {
+    const b = c.getBoundingClientRect();
+    area += b.width * b.height;
+  }
+  const range = document.createRange();
+  for (const n of [...el.querySelectorAll('*')].flatMap((e) => [...e.childNodes]).filter((n) => n.nodeType === 3 &&
+      n.textContent.trim()).slice(0, 200)) {
+    range.selectNodeContents(n);
+    const b = range.getBoundingClientRect();
+    area += b.width * b.height;
+  }
+  return area;
+};
+for (const el of all.filter((e) => e !== root && e.children.length > 0)) {
+  const r = el.getBoundingClientRect();
+  if (r.width * r.height < 60000 || all.some((o) => o !== el && el.contains(o) && o.children.length > 0 &&
+      o.getBoundingClientRect().width * o.getBoundingClientRect().height > 0.9 * r.width * r.height))
+    continue; // small, or a wrapper of one box that is checked itself
+  const share = contentArea(el) / (r.width * r.height);
+  if (share < 0.25)
+    found.mostlyEmpty.push({...describe(el), contentShare: Math.round(share * 100) / 100,
+      note: 'content covers a small part of this box: size it to its content, or put more in view'});
 }
 // siblings whose boxes overlap (a common sign of absolute positioning gone wrong)
 for (const el of all) {

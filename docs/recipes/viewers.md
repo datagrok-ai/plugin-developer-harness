@@ -100,7 +100,9 @@ not load (checked on a stand, 2026-12).
 When the viewer is narrower than one card, or shorter than one card, do not cut the card or make the user scroll
 to see one item. Shrink the parts to the space (drawings scale, a curve keeps its axes down to Curves' own size
 limits), and below that hide parts in a set order (the curve's axis titles, then the curve, then the structure),
-with the HELM or the item's name last. Describe the order in the spec, and check it with the states probe.
+with the HELM or the item's name last. A hidden part leaves a short line saying what is hidden and why, so an empty
+area never reads as a failure. Do not let a part scroll inside its card (a long chain wraps or scales). Describe the
+order in the spec, and check it with the states probe's "smallest" state.
 
 ## Following the table
 

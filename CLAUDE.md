@@ -77,7 +77,7 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    stop for the developer only at a checkpoint:
    - confirming the spec;
    - a change of scope, or anything that alters or deletes their data, or costs them something (a global install,
-     a release, a server setting);
+     a release, a server setting). Leaving out something the spec agreed is a change of scope: ask, do not drop it;
    - the final report.
 
    Everything else, decide yourself with the recommended default, and write it under **Decisions** in the

@@ -13,8 +13,8 @@
 //            ({"cardHeight": {"fitHeight": false}})
 //   wait     ms to let a state draw before its screenshot (default 1500)
 // States: default, wide, narrow, short (a band under the grid), corner (under a scatter plot), no-current-row,
-// many-selected, all-filtered-out; then each numeric property at its minimum and maximum, and each bool property
-// flipped. The report gives each state's size, png and audit findings, and lists numeric properties without a
+// many-selected, all-filtered-out; then each numeric property at its minimum and maximum, each bool property
+// flipped, and "smallest": every size property at its minimum in a narrow dock. The report gives each state's size, png and audit findings, and lists numeric properties without a
 // minimum or maximum: a user can set those to values that make the viewer unusable (cards 1 px tall), and marks a
 // property change that changed nothing on screen (noEffect: another property overrides it, the data or state does not
 // exercise it, or it is not wired; for your own viewer, each needs a reason).
@@ -146,6 +146,17 @@ for (const p of viewer.getProperties()) {
     swept++;
   }
   viewer.setOptions({[p.name]: before, ...othersBefore});
+}
+// the smallest the settings produce: every size, width or height property at its minimum, in a narrow dock
+const sizeProps = viewer.getProperties().filter((p) => numeric.includes(p.propertyType) &&
+  /width|height|size/i.test(p.name) && !/cache|limit|max/i.test(p.name) && !opts.skip?.includes(p.name));
+if (sizeProps.length) {
+  const smallest = Object.fromEntries(sizeProps.map((p) => [p.name, p.min ?? 0]));
+  const withAll = Object.assign({}, ...sizeProps.map((p) => opts.with?.[p.name] ?? {}));
+  viewer.setOptions({...withAll, ...smallest});
+  tv.dockManager.dock(viewer, 'right', null, opts.viewer, 0.2);
+  await capture('smallest', viewer);
+  results[results.length - 1].set = {...withAll, ...smallest};
 }
 viewer.close();
 tv.close();
