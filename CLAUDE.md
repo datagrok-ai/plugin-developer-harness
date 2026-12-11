@@ -83,7 +83,9 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    Everything else, decide yourself with the recommended default, and write it under **Decisions** in the
    plugin's `NOTES.md` with the reason. The final report lists those decisions so the developer can overturn any.
    Ask in the last message of your turn, then stop; questions in the middle of a long turn get lost. Without a
-   question tool, write them as a numbered list.
+   question tool, write them as a numbered list. Never end a turn waiting for something you started (a reviewer
+   agent, a test run): run it in the foreground, or wait for it, and act on it in the same turn. "Still running"
+   is not a checkpoint.
 9. **public/ and help/ are read-only references.** Do not edit, commit or build in them. If you find a bug
    there, tell the developer and work around it in the plugin, saying where. The harness's own files (`docs/`,
    `scripts/`, `.claude/`, this file) change only when the developer asks: write what misled you or was missing
