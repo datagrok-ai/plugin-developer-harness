@@ -12,9 +12,10 @@ says where to look in them, what to reuse, how to ask, and how to test. Read it 
    and help are, the chosen stand, the tools. Use the tools that are already installed; install only what
    `tools.problems` lists.
 2. If public or help is missing, or no stand is chosen, run the **dg-setup** skill before anything else.
-3. `node scripts/setup.mjs pull` brings both clones to the latest master. If it reports a problem (a
-   clone is on another branch or has local changes), tell the developer and go on with what is there.
-   Never reset, stash or switch branches in their clones yourself.
+3. `node scripts/setup.mjs pull` brings the harness itself, public and help to their latest version. If the
+   harness changed (`harness.reload`), read this file and the skills you use again. If it reports a problem (a
+   repository on another branch or with local changes), tell the developer and go on with what is there.
+   Never reset, stash or switch branches in their repositories yourself.
 4. New work starts with the **dg-intake** skill: you ask, the developer answers, and you write the spec,
    before any code. To continue earlier work, read that plugin's `SPEC.md` and `NOTES.md` first.
 5. Then follow **dg-develop**, which runs to the end: built, published in debug mode to the chosen stand, tested

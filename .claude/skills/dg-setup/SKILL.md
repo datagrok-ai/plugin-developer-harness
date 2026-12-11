@@ -42,14 +42,15 @@ Then ask one question, with what you found as the options:
 Linking also links public's skills into `.claude/skills/`. Run `node scripts/setup.mjs skills` again after the
 links change.
 
-## 3. Latest master
+## 3. Latest versions
 
 ```bash
 node scripts/setup.mjs pull
 ```
 
-A clone on another branch or with local changes is left alone. Tell the developer it is behind and by how
-much, and go on.
+It brings the harness itself to the latest version of its branch, and public and help to the latest master. If
+`harness.reload` is set, read `CLAUDE.md` and this skill again. A repository on another branch or with local
+changes is left alone. Tell the developer it is behind and by how much, and go on.
 
 ## 4. Tools
 

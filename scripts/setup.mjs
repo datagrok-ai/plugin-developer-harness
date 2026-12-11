@@ -8,7 +8,7 @@
 //                                                      use existing clones (either flag alone works)
 //   node scripts/setup.mjs clone --into <dir> [--depth 1] [--only public|help]
 //                                                      clone what is missing into <dir>, then link
-//   node scripts/setup.mjs pull                        bring both clones to the latest master
+//   node scripts/setup.mjs pull                        bring the harness itself and both clones to their latest version
 //   node scripts/setup.mjs set --stand <alias> [--workspace <dir>]
 //   node scripts/setup.mjs skills                      link the public skills listed in scripts/public-skills.json
 //   node scripts/setup.mjs attach --project <dir>      use the harness from a project of your own: a link to the
@@ -116,6 +116,36 @@ function repoState(name, dir) {
   const follows = branchOf(name);
   return {ok: true, path: dir, linked, branch, dirty, head,
     ...(follows !== 'master' ? {note: `follows ${follows}, not master (HARNESS_${name.toUpperCase()}_BRANCH): tell the developer; paths the docs cite may exist only there (check-refs.mjs --master lists them)`} : {})};
+}
+
+// The harness itself, fast-forwarded to the branch it tracks (main for a plain clone). Left alone when it has local
+// changes or tracks nothing; `reload` tells the agent to read CLAUDE.md and the skills again.
+function pullHarness() {
+  let branch, upstream;
+  try {
+    branch = git(root, 'rev-parse', '--abbrev-ref', 'HEAD');
+    upstream = git(root, 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}');
+  } catch {
+    return {pulled: false, problem: 'the harness is not a git clone that tracks a remote branch: update it as you got it'};
+  }
+  const [remote, ...rest] = upstream.split('/');
+  try {
+    git(root, 'fetch', remote, rest.join('/'));
+  } catch (e) {
+    return {branch, pulled: false, problem: `could not fetch ${upstream}: ${String(e.message).split('\n')[0]}`};
+  }
+  const behind = Number(git(root, 'rev-list', '--count', `HEAD..${upstream}`));
+  if (behind === 0)
+    return {branch, pulled: `already at ${upstream}`};
+  if (git(root, 'status', '--porcelain', '--untracked-files=no') !== '')
+    return {branch, behind, pulled: false, problem: 'the harness has local changes: not pulled; tell the developer'};
+  try {
+    git(root, 'merge', '--ff-only', upstream);
+  } catch (e) {
+    return {branch, behind, pulled: false, problem: `could not fast-forward: ${String(e.message).split('\n')[1] ?? e.message}`};
+  }
+  return {branch, pulled: `${behind} new commits`, head: git(root, 'log', '-1', '--format=%h %cs %s'),
+    reload: 'the harness changed: read CLAUDE.md and the skills you use again before going on'};
 }
 
 function pull(name, dir) {
@@ -333,7 +363,7 @@ try {
     result = {...status(), skills: linkSkills()};
   } else if (command === 'pull') {
     const config = readConfig();
-    result = {public: pull('public', config.public), help: pull('help', config.help)};
+    result = {harness: pullHarness(), public: pull('public', config.public), help: pull('help', config.help)};
     config.pulledAt = new Date().toISOString();
     writeConfig(config);
   } else if (command === 'set') {
