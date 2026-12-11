@@ -26,7 +26,8 @@ and `bdd/`).
      and converted and typed by the platform?
 
    A feature limited to one format, or a picture drawn without its renderer's interactions, is a "must" finding
-   unless the spec records why.
+   unless the spec records why. So is any import from another plugin (its `src/` or `@datagrok/<plugin>`): grep
+   the imports. Plugins are reached through their functions (`grok.functions.call`), libraries by import.
 3. **u2 and ownership.** All UI is u2. Every subscription, listener, timer, worker and cache has an owner that ends
    it. Look for:
    - `.subscribe(` without an owner;

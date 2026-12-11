@@ -44,6 +44,11 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    `DG.GridCellWidget`, or a one-row `DG.Grid` where the user points at it), converted by its plugin's functions, and typed by the
    platform's detectors. If that path handles a whole family (every macromolecule notation, every molecule format),
    so does your feature. Supporting less needs a reason the developer agreed to.
+   **Never import from another plugin**, neither its `src/` by path nor its npm package (`@datagrok/<plugin>`): the
+   copy bundled into yours is not the plugin running on the stand, and it breaks. Import only from libraries
+   (`@datagrok-libraries/*`), `datagrok-api` and ordinary npm packages. To reuse what a plugin does, call the
+   function it exposes in its `package.ts`: `await grok.functions.call('Bio:toAtomicLevelColumn', {...})`. If
+   what you need is not exposed, tell the developer: that plugin has to expose it.
 2. **Chemistry goes through the Chem plugin.** Call Chem's functions. Do not load RDKit, OpenChemLib or a wasm
    module yourself, and do not import Chem's internals. Chem chooses the engine behind them, and code that
    bypasses Chem breaks when that engine changes. See [docs/domains/chem.md](docs/domains/chem.md).
