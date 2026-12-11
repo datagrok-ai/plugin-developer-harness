@@ -41,7 +41,7 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    Before writing any piece, find what does it ([docs/reuse.md](docs/reuse.md)) and write down what you will
    call, with the file or function that proves it exists. Write code only for what nothing provides, and
    say why. **Use the canonical path, and its full breadth.** A value is drawn by its plugin's renderer (in a
-   `DG.GridCellWidget`, with the renderer's interactions), converted by its plugin's functions, and typed by the
+   `DG.GridCellWidget`, or a one-row `DG.Grid` where the user points at it), converted by its plugin's functions, and typed by the
    platform's detectors. If that path handles a whole family (every macromolecule notation, every molecule format),
    so does your feature. Supporting less needs a reason the developer agreed to.
 2. **Chemistry goes through the Chem plugin.** Call Chem's functions. Do not load RDKit, OpenChemLib or a wasm

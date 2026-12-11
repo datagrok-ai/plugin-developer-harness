@@ -41,10 +41,10 @@ col.setTag('.%fit', JSON.stringify({chartOptions: {xAxisName: 'Monomers removed'
 grid.props.rowHeight = 160; grid.col(col.name)!.width = 240;
 ```
 
-## Show one curve outside a grid, interactive: `DG.GridCellWidget` (recommended)
+## Show one curve outside a grid: `DG.GridCellWidget` (recommended)
 
-The widget draws with the Curves renderer and passes the mouse to it, so the curve behaves as it does in a grid.
-Curves' own "Edit chart" dialog uses it.
+The widget draws with the Curves renderer, exactly as a grid cell does. Curves' own "Edit chart" dialog and Multi
+Curve Viewer use it, and add their own mouse handling to its canvas; check on the stand any interaction you need.
 
 ```ts
 DG.GridCellRenderer.register(await grok.functions.call('Curves:_FitChartCellRenderer'));   // once

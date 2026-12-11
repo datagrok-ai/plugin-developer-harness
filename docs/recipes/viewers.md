@@ -121,7 +121,7 @@ A viewer of cards (Datagrid is one) is judged by how well it uses the space:
 ## Drawing on cards
 
 - **Any value a renderer draws** (molecule, HELM, sequence, curve) goes in a `DG.GridCellWidget`: the grid's own
-  drawing, with the renderer's mouse handling. Use the table grid's cell when the value is in the table, or a
+  drawing. Where the user hovers or clicks the value, use a one-row `DG.Grid` instead. Use the table grid's cell when the value is in the table, or a
   registered renderer for a computed value ([../ui-u2.md](../ui-u2.md), "Drawing inside u2 controls"). Release each
   widget with its card.
 - `Chem:canvasMol` onto a canvas (`public/packages/Datagrid/src/cards/structure.ts`) suits static pictures and

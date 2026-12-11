@@ -22,7 +22,7 @@ and `bdd/`).
 2. **Breadth and the canonical path.** Demand initiative here.
    - Does the feature support what the platform's path supports? For example: every macromolecule notation through
      Bio's sequence handler (including notation providers), every molecule format through Chem.
-   - Is each value drawn by its plugin's renderer (in a `DG.GridCellWidget`, so mouse handling and tooltips work),
+   - Is each value drawn by its plugin's renderer (a `DG.GridCellWidget` for a picture, a one-row `DG.Grid` where the user interacts with it),
      and converted and typed by the platform?
 
    A feature limited to one format, or a picture drawn without its renderer's interactions, is a "must" finding

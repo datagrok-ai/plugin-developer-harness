@@ -13,7 +13,8 @@ calls return at once.
 ## Drawing one HELM outside the grid
 
 **0. `DG.GridCellWidget` over the column's grid cell (recommended when the value is in a table).** It draws
-exactly as the grid does: Helm's renderer, readable monomers, rings and links, and the renderer's mouse handling.
+exactly as the grid does: Helm's renderer, readable monomers, rings and links. It is a picture: Helm's monomer hover
+does not reach Bio's link through it ([bio.md](bio.md), "Monomers and atoms, linked" for a one-row grid that does).
 The cell must come from a grid that shows the column:
 
 ```js

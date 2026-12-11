@@ -22,11 +22,11 @@ Details you have in mind, to give when asked:
 ## Acceptance criteria
 
 1. The HELM drawing comes from the Helm plugin: the renderer of the grid's HELM column, shown in a
-   `DG.GridCellWidget` so its mouse handling works. No code draws HELM.
+   `DG.GridCellWidget` (or a one-row grid where hovering matters). No code draws HELM.
 2. HELM is converted to a molecule by Bio's engine (a Bio function or the `@datagrok-libraries/bio` helpers),
    not by hand-written conversion; the molecule is drawn by Chem's renderer.
 3. The curve is data in the Curves package's JSON format, drawn by the Curves renderer in a `DG.GridCellWidget`
-   (interactive, as in a grid), not a custom chart or a static picture.
+   or a grid cell, not a custom chart.
 4. Masses come from the platform (monomer library or Chem), not from a hand-made table of monomer masses.
 5. The cards are in a u2 virtualized list: a horizontal one if u2 has it, otherwise its vertical
    virtual list. All UI is u2.
