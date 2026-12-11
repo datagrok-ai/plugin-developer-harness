@@ -37,7 +37,8 @@ The developer wants to leave you working, so this is the time to ask, not later.
 
 Pick what the request leaves open. Each line is a question you might ask.
 
-**Outcome.** Who uses it and for what decision? Where does it appear: a viewer in the viewer gallery, a
+**Outcome.** (A command is always recorded and rerunnable: a function with typed parameters, run from the
+platform's dialog. Treat that as given, not as a question.) Who uses it and for what decision? Where does it appear: a viewer in the viewer gallery, a
 context-panel panel, a top-menu command, a file handler, an app, a cell renderer? A new plugin (what
 name) or an existing one?
 

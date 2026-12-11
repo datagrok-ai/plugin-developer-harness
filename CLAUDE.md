@@ -53,7 +53,9 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    handler gives HELM for any notation, through notation providers for custom ones. See
    [docs/domains/](docs/domains/README.md).
 4. **All UI is u2** (`@datagrok-libraries/u2`): components, inputs, forms, dialogs, lists, and every
-   subscription owned by something that disposes it ([docs/ui-u2.md](docs/ui-u2.md)). Public's skills and
+   subscription owned by something that disposes it ([docs/ui-u2.md](docs/ui-u2.md)). The exception is the
+   platform's own input dialog for a function's parameters: prefer it to any dialog you would build, because it
+   records and replays runs ([docs/recipes/panels-and-menus.md](docs/recipes/panels-and-menus.md)). Public's skills and
    older plugins show the pre-u2 `ui.*` API: take their registration and wiring, and build the UI with u2.
 5. **Test on the developer's stand.** Logic goes in package tests (`@datagrok-libraries/test`, run by
    `grok test`), and what a user sees or does goes in BDD features (`@datagrok-libraries/bdd`). Both run on

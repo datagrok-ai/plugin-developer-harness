@@ -25,8 +25,17 @@ object.
   `public/packages/PowerPack/src/package.ts`.
 - Show the item only when it applies: `requiresSemType: 'Molecule'` or `requiresTableView: true`
   (`public/packages/Dendrogram/src/package.ts`).
-- A function with parameters gets its input dialog from the platform. Do not build one unless the inputs need
-  custom behaviour.
+- **A command is one function with typed parameters**, and the menu item is that function. The platform builds
+  its input dialog, remembers the last inputs, records each run in the history, and can replay it. A hand-built
+  dialog that calls the function loses all of that: the history then shows only a parameterless call.
+  - The model to copy is Chem's "Chemical Properties" (`Chem:addChemPropertiesColumns` on the stand; inspect it
+    with the functions probe). Its parameters are a `dataframe` input, a `column` input with
+    `{semType: Molecule}` (the dialog offers only molecule columns), and one `bool` per property with a default.
+    Its role is `transform`, so the run is replayed when the data is refreshed.
+  - Filter a column input by semantic type (`@grok.decorators.param({options: {semType: 'Macromolecule'}})`) or by
+    column type (`{type: 'numerical'}`, `categorical`, ...; `help/datagrok/concepts/functions/func-params-annotation.md`
+    lists them). Give each parameter a caption and a description.
+  - Build a dialog of your own only for what the platform's dialog cannot express, and say why in the notes.
 - Chemistry and biology go under the existing `Chem | ...` and `Bio | ...` menus.
 
 ## Context menu

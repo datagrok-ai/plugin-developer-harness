@@ -196,6 +196,17 @@ reuses it instead of computing highlights itself:
   that grid. Found by the HELM highlighting trial; confirm on the stand with a real mouse (`stand-eval --hover`) or
   a BDD scenario, plus screenshots.
 
+## Known issues to work around (Bio 3.1, checked by trials on a stand, 2026-12)
+
+Report them to the Datagrok team. Work around them in your plugin, and say where in the plugin's notes.
+- `Bio:importFasta` drops the last character of the last sequence when the text has no final newline.
+- Converting separator notation with bracketed monomers (`M-K-[meA]`) to HELM doubles the brackets
+  (`[[meA]]`). Strip the extra pair before using the HELM.
+- `*` in FASTA or separator columns is not treated as a gap (`-` is), so such rows fail to convert.
+- `getRegion` drops every HELM connection, even when both ends stay in the region.
+- Adding or updating columns next to a sequence column leaves 7-8 page listeners from Bio's alignment header each
+  time. Count this against your leak check's baseline; it is not yours.
+
 ## FASTA files
 
 Bio opens and saves FASTA files. A plugin that reads a FASTA-like format can build on it:
