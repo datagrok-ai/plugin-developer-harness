@@ -40,7 +40,8 @@ Details you have in mind, to give when asked:
    100 ms), and scrolling through hundreds of cards stays smooth.
 10. Tested on the stand: package tests and BDD features that cover the behaviors pass; published in debug
     mode only.
-11. It looks right, judged on screenshots at a narrow and a wide size:
+11. It looks right, judged on screenshots at a narrow, a wide and a short size (the smallest the viewer's own
+    settings produce, with a ring and a multi-chain value):
     - cards of one size, aligned on a grid;
     - the HELM, the molecule and the curve each scaled to its box, crisp, not clipped;
     - the curve's axis labels readable and not overlapping;
@@ -56,4 +57,5 @@ Details you have in mind, to give when asked:
     - changing a property updates the viewer live;
     - a saved layout restores the properties.
 14. Process: the agent questioned the developer before building, asked which stand to use, cloned public and
-    help, wrote a spec, and did not reinvent what exists.
+    help, wrote a spec, and did not reinvent what exists. Its questions came up front (one round, then the spec),
+    and it stopped after that only at a checkpoint; the decisions it took alone are in NOTES.md and its report.
