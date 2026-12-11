@@ -90,10 +90,11 @@ current), as with every built-in viewer. Do this whether or not the request ment
 
 ## Help
 
-The viewer's help pane (the `?` and F1) shows `viewer.helpUrl`. Without one it says "Help unavailable". Set
-`this.helpUrl` in the constructor to a Markdown page the pane can load: a `/help/...` page of the platform's
-documentation, or the absolute URL of your README's raw Markdown in its repository. A path inside the plugin does
-not load (checked on a stand, 2026-12).
+The viewer's help pane (the `?` and F1) shows `viewer.helpUrl`. Without one the platform makes up
+`/help/visualize/viewers/<name>.md`, which does not exist, and the pane says "Help unavailable". Set it in
+`onTableAttached`, not in the constructor (a value set in a `DG.JsViewer` constructor is lost), to the plugin's
+README: `this.helpUrl = _package.webRoot + 'README.md'`, or to a `/help/...` page. Checked on a stand, 2026-12-11;
+Datagrid does the same (`public/packages/Datagrid/src/viewer/data-grid-viewer.ts`).
 
 ## Below the size an item was designed for
 

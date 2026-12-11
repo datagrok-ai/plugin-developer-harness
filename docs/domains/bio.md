@@ -198,7 +198,9 @@ reuses it instead of computing highlights itself:
 - The link connects two columns of one table, **within one grid**: `execMonomerHoverLinks` looks the molecule column
   up in the grid of the hovered sequence cell, and Chem's renderer matches the page's hovered monomer
   (`getMonomerHover()` in `@datagrok-libraries/chem-meta`) by table id and grid row. Checked on a stand (2026-12):
-  - a `DG.GridCellWidget` passes no mouse moves to Helm's renderer, so a sequence drawn by one is never hovered;
+  - a `DG.GridCellWidget` passes the mouse to Helm's renderer, but hovering it highlights the molecule in the grid
+    its cell came from, not in a drawing beside it; and Helm's layout per HELM value is shared with that grid, so a
+    widget over the table view's cell breaks hover in the user's grid (checked on a stand, 2026-12-11);
   - what works outside the table view (cards, panels): a one-row table holding the sequence, linked by
     `Bio:toAtomicLevelColumn({table, seqCol, sequence, nonlinear: false, highlight: true})` (the linear layout gives
     the molfile `toAtomicLevelSingleSeq` gives, rings included), a one-row `DG.Grid` over it showing the sequence

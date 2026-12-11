@@ -130,7 +130,10 @@ try {
       await page.mouse.move(box.x + box.width * fx, box.y + box.height * fy, {steps: 5});
       await page.waitForTimeout(Number(opts["hover-wait"] ?? 1500));
       const shown = await page.evaluate(() => [...document.querySelectorAll('.d4-tooltip')]
-        .filter((e) => e.offsetParent !== null).map((e) => e.innerText.slice(0, 300)));
+        .filter((e) => { // tooltips are position: fixed, so offsetParent is always null
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
+        }).map((e) => e.innerText.slice(0, 300)));
       tooltip.push({at: pos, shown});
     }
   }

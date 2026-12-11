@@ -13,9 +13,11 @@ calls return at once.
 ## Drawing one HELM outside the grid
 
 **0. `DG.GridCellWidget` over the column's grid cell (recommended when the value is in a table).** It draws
-exactly as the grid does: Helm's renderer, readable monomers, rings and links. It is a picture: Helm's monomer hover
-does not reach Bio's link through it ([bio.md](bio.md), "Monomers and atoms, linked" for a one-row grid that does).
-The cell must come from a grid that shows the column:
+exactly as the grid does: Helm's renderer, readable monomers, rings and links, with its tooltips. Helm keeps one
+layout per HELM value on the grid column, so a widget over the table view's own cell breaks monomer hover in the
+user's grid for that value ([../ui-u2.md](../ui-u2.md), "Drawing inside u2 controls"): when the user's grid shows the
+same values, use a grid of your own. Linking hover to a molecule needs both in one grid ([bio.md](bio.md),
+"Monomers and atoms, linked"). The cell must come from a grid that shows the column:
 
 ```js
 const widget = DG.GridCellWidget.fromGridCell(tv.grid.cell('helm', row), {width: 480, height: 180});

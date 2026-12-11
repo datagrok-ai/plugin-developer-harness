@@ -73,11 +73,15 @@ the trade-off (new code to maintain). Never subclass or patch u2's internals.
 ## Drawing inside u2 controls
 
 Canvas drawing is not u2's job, and not yours. A value is drawn by the renderer its plugin registered, through
-`DG.GridCellWidget`. That is the grid's own drawing, sized to the box you give. Treat it as a picture: do not rely on
-the renderer's mouse handling in it. Helm's monomer hover does not reach Bio's link through a widget (found by a trial
-on the stand), and Curves' own viewers add their mouse handling to the widget's canvas themselves. For a value the user
-points at (hover, click), draw it with a one-row `DG.Grid`, and check on the stand that the interaction works
-([domains/bio.md](domains/bio.md), "Monomers and atoms, linked"; sample:
+`DG.GridCellWidget`. That is the grid's own drawing, sized to the box you give, and the widget passes the mouse to
+the renderer (Helm's monomer tooltips work in it; checked on a stand, 2026-12-11). Two limits:
+- The widget's cell shares the grid column of the grid it came from, and so does any state the renderer keeps there.
+  Helm keeps one layout per HELM value: a widget drawing the table grid's own cell replaces that grid's layout, and
+  monomer hover in the user's grid then finds nothing until it redraws (Helm 3.1.1). When the user's grid shows the
+  same values, take your cells from a grid of your own (a holder table), not from the table view's grid.
+- Links between columns work within one grid: Bio's monomer-to-atom hover highlights the molecule in the grid of the
+  hovered sequence. To link the two on a card, give each card a one-row `DG.Grid` holding both, and check on the
+  stand that the interaction works ([domains/bio.md](domains/bio.md), "Monomers and atoms, linked"; sample:
 `public/packages/ApiSamples/scripts/domains/bio/monomer-hover-outside-grid.js`):
 
 - **The value is in the table:** `DG.GridCellWidget.fromGridCell(grid.cell(column, row), {width, height})`. Take
