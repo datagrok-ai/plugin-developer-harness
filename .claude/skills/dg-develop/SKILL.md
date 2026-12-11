@@ -75,6 +75,10 @@ Open it on the stand the way a user would, with a `scripts/stand-eval.mjs` probe
 Check what the spec says against what you see. Check the look as [docs/visual-check.md](../../../docs/visual-check.md)
 says: every state, narrow and wide, icons, fit, alignment, measured with `scripts/probes/layout-audit.js`.
 
+**The stand goes down** (502, login fails, files cannot be read): stop changing code you cannot test. Tell the
+developer what is down and what you saw, and wait. Do not probe, stop or restart their server's processes unless they
+ask you to; if they do and you cannot, give them the exact commands.
+
 ## 6. Test
 
 Run **dg-test**: package tests for the logic, BDD features for the spec's scenarios, and the leak and speed checks.

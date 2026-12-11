@@ -78,6 +78,11 @@ Fix each finding or say why it is right. The audit also measures the platform's 
 root (a dialog's small close icon, for example): judge only the elements your plugin made. An empty report is not
 a pass on its own: read the screenshot.
 
+**Nothing moves on hover.** When hovering or selecting changes what is drawn (a highlight), measure that nothing
+else moved, in the same page: the boxes of the parts (`getBoundingClientRect`) and the extent of each drawing (the
+first and last columns of drawn pixels on its canvas), at rest and in each hover state. Screenshots from separate
+runs or builds do not compare.
+
 To check a specific alignment, measure it:
 `el.getBoundingClientRect()` for the two boxes that should line up, and `getComputedStyle(el)` for the rule that
 won. Do not judge alignment by eye at 1x.

@@ -188,13 +188,28 @@ reuses it instead of computing highlights itself:
   in `public/libraries/bio/src/monomer-works/monomer-hover.ts`, and the substructure providers in
   `@datagrok-libraries/chem-meta` (`addSubstructProvider`, `setMonomerHover`). Monomer maps come from Bio's
   assembler per row, on demand.
-- **The link works inside one grid.** `execMonomerHoverLinks` finds the molecule column in the hovered sequence
-  cell's own grid (`seqGridCell.grid.col(molCol.name)`), so the hover reaches the molecule only when both columns
-  are in the same `DG.Grid`. A `DG.GridCellWidget` over one cell does not carry the hover to another widget.
-  Outside the table view (cards, panels), keep the sequence and its linked molecule as two columns of one small
-  `DG.Grid` of your own (made by `Bio:toAtomicLevelColumn` with `highlight: true` over your own table), and show
-  that grid. Found by the HELM highlighting trial; confirm on the stand with a real mouse (`stand-eval --hover`) or
-  a BDD scenario, plus screenshots.
+- The link connects two columns of one table, **within one grid**: `execMonomerHoverLinks` looks the molecule column
+  up in the grid of the hovered sequence cell, and Chem's renderer matches the page's hovered monomer
+  (`getMonomerHover()` in `@datagrok-libraries/chem-meta`) by table id and grid row. Checked on a stand (2026-12):
+  - a `DG.GridCellWidget` passes no mouse moves to Helm's renderer, so a sequence drawn by one is never hovered;
+  - what works outside the table view (cards, panels): a one-row table holding the sequence, linked by
+    `Bio:toAtomicLevelColumn({table, seqCol, sequence, nonlinear: false, highlight: true})` (the linear layout gives
+    the molfile `toAtomicLevelSingleSeq` gives, rings included), a one-row `DG.Grid` over it showing the sequence
+    with the molecule column hidden, and the molecule drawn by a `GridCellWidget` over that hidden cell;
+  - Bio redraws the grid's own (hidden) molecule cell, not your widget, when the hover changes and when the hovered
+    monomer's atoms arrive. That redraw fires the grid's `onCellRendered` for the molecule column: follow it and
+    redraw your widget when the hovered position or its readiness (`getSubstruct()` no longer undefined) changed,
+    only then, since your widget drawing that cell fires the event too. No timer or polling is needed;
+  - one linked table per card, not per value: a table shared by the cards of a value keeps every card grid's renderer
+    state (Helm's renderer back subscribes to the table and to page-wide events) until the table's columns are
+    removed. Measured: after 150 card grids over one table, 50 value changes took 58 ms instead of 1 ms. Linking
+    costs one `toAtomicLevelColumn` per card built (about 12 ms, asynchronous); remove the table's columns when the
+    card goes, which ends the renderer state and Bio's link;
+  - set `.sequence-src-highlight-monomers` to `false` on the molecule column for a plain molecule at rest.
+  - `buildMonomerHoverLink` (the library) links columns you supply, but importing it bundles the GPL HELM engine
+    (`@datagrok-libraries/hwe`): call `Bio:toAtomicLevelColumn` instead.
+  Confirm on the stand with a real mouse (`stand-eval --hover`, or a BDD step that moves `page.mouse`), plus
+  screenshots. (Found and measured by the HELM highlighting trial, 2026-12.)
 
 ## Known issues to work around (Bio 3.1, checked by trials on a stand, 2026-12)
 

@@ -90,6 +90,15 @@ Some of public's own guidance predates current practice:
   ResizeObserver). Release it with `grok_Widget_Kill(widget.root)` ([ui-u2.md](ui-u2.md), "Platform objects").
 - **A `DG.GridCell.fromValue` cell finds its renderer only if that renderer is registered:** otherwise it draws as
   text. Register the plugin's renderer first.
+- **A table made in code has no id** (`df.id` is undefined). Anything that tells tables apart by id (the page's
+  hovered monomer, Bio's link) sees all such tables as one: set `df.id` to a unique string. `crypto.randomUUID()`
+  exists only on https pages and localhost; use a counter.
+- **A small `DG.Grid` used as a drawing** (one row, no chrome): a column added to its table after the grid exists
+  widens the scroll range even when hidden (`syncNewColumns: false`); the grid gives a column the renderer's default
+  width on its first paint (set the width again in `onBeforeDrawContent`); a column is whole pixels, so one 0.5 px
+  wider than the grid scrolls, and the scrollbar coming and going loops the page's ResizeObservers; it paints white
+  where its `backColor` is transparent (paint the background it sits on); and a grid out of the page whose cell a
+  `GridCellWidget` draws also loops the ResizeObservers (keep it in the page, out of sight).
 - **CSV in code:** a HELM with links contains commas. Build such test data with `DG.Column.fromStrings`, or quote
   it, or the CSV splits it into extra columns.
 

@@ -11,7 +11,8 @@
 // ready-made probes, for example `node scripts/stand-eval.mjs <alias> scripts/probes/functions.js --arg Bio`.
 // --hover "<css selector>[@fx,fy]" moves the real mouse over the first matching element after the code ran (at
 // fractions fx, fy of its box; the center by default) and waits a second, so --shot shows the tooltip and the
-// result reports its text.
+// result reports its text. --after "<expression>" is evaluated in the page after the hovers (read a counter
+// the code set up, for example) and printed as `after`.
 //
 // Login goes through `grok s token --host <alias>`, so it works for any stand the grok CLI can reach.
 // Console errors from the page go to stderr. --shot saves a screenshot after the code ran.
@@ -108,7 +109,9 @@ try {
       tooltip.push({at: pos, shown});
     }
   }
-  console.log(JSON.stringify(opts.hover ? {result: result ?? null, tooltip} : result ?? null, null, 1));
+  // --after "<expression>": evaluated in the page after the hovers, e.g. a counter the code set up
+  const after = opts.after ? await page.evaluate(`(async () => (${opts.after}))()`) : undefined;
+  console.log(JSON.stringify(opts.hover || opts.after ? {result: result ?? null, tooltip, after} : result ?? null, null, 1));
   if (opts.shot)
     await page.screenshot({path: opts.shot});
 } catch (e) {
