@@ -5,13 +5,14 @@ description: Review a Datagrok plugin change before calling it done, in a fresh 
 
 # Review
 
-Your own context is anchored on how you built the change. Start the **dg-reviewer** agent in the foreground (wait
-for its report in this turn, then fix what it finds before reporting to the developer)
-(`.claude/agents/dg-reviewer.md`) with:
+Your own context is anchored on how you built the change. Start the **dg-reviewer** agent
+(`.claude/agents/dg-reviewer.md`) in the foreground with:
 - the plugin's folder;
 - its `SPEC.md`;
 - the stand alias;
 - one line on what changed.
+
+Wait for its report in the same turn, and fix what it finds before you report to the developer.
 
 Do not pass your conclusions or your test results: it checks them itself. If you cannot start agents, do the
 review yourself as a separate pass. Re-read the spec and the diff as if someone else wrote them, and go through
