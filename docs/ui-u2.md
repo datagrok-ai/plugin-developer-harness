@@ -97,10 +97,14 @@ points at (hover, click), draw it with a one-row `DG.Grid`, and check on the sta
     `Helm:helmCellRenderer`, for curves `Curves:_FitChartCellRenderer`; `scripts/probes/renderers.js` lists them all.
   - Sample: `public/packages/ApiSamples/scripts/domains/chem/molecule-grid-cell-widget.js`.
   - If a cell still falls back to `string`, set the column's renderer by name (`col.meta.cellRenderer`, the name
-    `scripts/probes/renderers.js` lists for it).
+    `scripts/probes/renderers.js` lists for it). For HELM, do not copy the source column's `cell.renderer` tag onto
+    a second column: with Helm 3.1.1, rings then draw blank in every viewer after the first (found by a trial and
+    reproduced without its plugin). Copy the other tags.
   - Release the grid and the widgets with their owner: `grok_Widget_Kill(grid.root)`. `grid.detach()` alone leaves
     the grid and its two scroll bars in `DG.Widget.getAll()`.
-- Check `widget.gridCell.renderer?.name` once: a cell whose renderer was not found falls back to `string`.
+- Check `widget.gridCell.renderer?.name` once: a cell whose renderer was not found falls back to `string`, and a
+  widget made before its renderer loaded keeps drawing plain text. Make widgets after the renderer is there (a
+  grid in the page that has painted the column, or a registered renderer), or make them again.
 
 Draw only what is visible: a `VirtualGrid` or `VirtualList` cell renders when it is shown. Cache what is
 expensive per value (a converted molecule, a computed curve), not per cell, and bound the cache. The domain
