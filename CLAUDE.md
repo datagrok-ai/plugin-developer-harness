@@ -9,7 +9,8 @@ says where to look in them, what to reuse, how to ask, and how to test. Read it 
 ## Every session starts here
 
 1. `node scripts/setup.mjs status` (run `npm ci` first if it says so). It prints JSON: where public
-   and help are, the chosen stand, the tools.
+   and help are, the chosen stand, the tools. Use the tools that are already installed; install only what
+   `tools.problems` lists.
 2. If public or help is missing, or no stand is chosen, run the **dg-setup** skill before anything else.
 3. `node scripts/setup.mjs pull` brings both clones to the latest master. If it reports a problem (a
    clone is on another branch or has local changes), tell the developer and go on with what is there.

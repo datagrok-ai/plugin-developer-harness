@@ -18,6 +18,7 @@
 
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
+import {createRequire} from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -248,17 +249,33 @@ function tools() {
   try {
     playwright = JSON.parse(fs.readFileSync(path.join(root, 'node_modules', 'playwright', 'package.json'), 'utf8')).version;
   } catch {}
+  // the browser stand-eval and BDD runs use: Playwright's own, or a Chrome already installed
+  let browser = null;
+  try {
+    const exe = createRequire(path.join(root, 'package.json'))('playwright').chromium.executablePath();
+    browser = fs.existsSync(exe) ? exe : null;
+  } catch {}
+  const systemChrome = [process.env.DG_CHROME,
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe']
+    .find((p) => p && fs.existsSync(p)) ?? null;
   const problems = [];
+  const notes = [];
   const [major, minor] = node.split('.').map(Number);
   if (major < 22 || (major === 22 && minor < 12))
     problems.push(`node ${node} is too old: the grok CLI needs Node 22.12 or later`);
   if (!grok)
     problems.push('the grok CLI is missing: npm install -g datagrok-tools');
   else if (latestGrok && grok.split(/\s/).pop() !== latestGrok)
-    problems.push(`grok ${grok} is not the latest (${latestGrok}): npm install -g datagrok-tools@latest`);
+    notes.push(`grok ${grok} works; ${latestGrok} is the latest (npm install -g datagrok-tools@latest, if the developer wants it)`);
   if (!playwright)
     problems.push('the harness scripts need their packages: run npm ci in the harness folder');
-  return {node, git: tryRun('git', ['--version']), grok, latestGrok, playwright, problems};
+  else if (!browser && !systemChrome)
+    problems.push('no browser for stand-eval and BDD: npx playwright install chromium');
+  else if (!browser)
+    notes.push(`Playwright's browser is not installed; use the installed Chrome: DG_CHROME="${systemChrome}"`);
+  return {node, git: tryRun('git', ['--version']), grok, latestGrok, playwright, browser, systemChrome, problems, notes};
 }
 
 function status() {

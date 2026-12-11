@@ -33,8 +33,10 @@ cd <folder>
 npm uninstall cash-dom dayjs rxjs  # the platform serves them; the scaffold's copies make grok check warn
 npm install @datagrok-libraries/u2 [@datagrok-libraries/bio ...]
 npm install -D @datagrok-libraries/bdd @playwright/test && npx grok-bdd init   # never `grok-bdd link`
-git init                            # its own repository; commit only when the developer asks
 ```
+
+- **No git repository by default.** Most developers keep their plugins in a repository they already have. Create one
+  for the plugin (`git init`) only if the developer asked for it at intake. Commit only when they ask.
 
 - Set `friendlyName` and `description` in `package.json`. List the plugins your tests need (Chem, Bio, ...)
   under `grok.testDependencies`.

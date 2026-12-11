@@ -53,13 +53,17 @@ much, and go on.
 
 ## 4. Tools
 
-Fix what `tools.problems` lists. Ask before installing anything globally.
+Many developers already have every tool. Check first, with `node scripts/setup.mjs status` (its `tools` lists each
+tool it found, with the version), and use what is there. Install only what `tools.problems` lists, and ask before
+installing anything globally. Do not reinstall or upgrade a tool that works: a grok CLI behind the latest version is
+listed under `tools.notes`, not as a problem.
 
 - The grok CLI: `npm install -g datagrok-tools@latest` (`grok --version` to check). If it fails for lack of rights
   (EACCES), never use `sudo` yourself: give the developer the command to run in their terminal, and go on. One
   patch version behind is fine.
-- The harness's own packages: `npm ci` here, then `npx playwright install chromium`. stand-eval needs the
-  browser, and so do BDD runs.
+- The harness's own packages: `npm ci` here, only if `tools.playwright` is missing. The browser for stand-eval and BDD
+  runs: `npx playwright install chromium`, only if `tools.browser` is missing. If `tools.systemChrome` names an
+  installed Chrome, you can use it instead of downloading one: `DG_CHROME=<that path>` for stand-eval.
 
 ## 5. The stand
 

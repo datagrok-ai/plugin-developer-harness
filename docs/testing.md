@@ -15,7 +15,8 @@ grok publish <alias>       # debug mode (only you see this version); it rebuilds
 - Before the first build of a new plugin:
   - `npm uninstall cash-dom dayjs rxjs`. The platform serves these modules, and `grok check` warns about the
     scaffold's own copies; its suggested fix, `catalog:`, works only inside the Datagrok monorepo.
-  - `git init`. Without a git repository, every publish prints a harmless `git rev-parse HEAD` error.
+  - A plugin outside a git repository prints a harmless `git rev-parse HEAD` error on every publish. Ignore it: create
+    a repository only if the developer asks for one.
 - To check what is on the stand: `grok s packages list --host <alias> --filter <Name>`. The server name of a plugin
   made by `grok create MyPlugin` is `Myplugin`.
 

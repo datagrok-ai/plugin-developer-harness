@@ -44,7 +44,8 @@ Pick what the request leaves open. Each line is a question you might ask.
 **Outcome.** (A command is always recorded and rerunnable: a function with typed parameters, run from the
 platform's dialog. Treat that as given, not as a question.) Who uses it and for what decision? Where does it appear: a viewer in the viewer gallery, a
 context-panel panel, a top-menu command, a file handler, an app, a cell renderer? A new plugin (what
-name) or an existing one?
+name) or an existing one? For a new plugin whose folder is not inside a git repository, ask whether it should get
+its own (recommended answer: no, most developers already keep their plugins in a repository).
 
 **Data.** Which columns and semantic types (Molecule, Macromolecule with which notation, numbers with
 units)? A sample file to develop and test with: theirs, or one from `public/packages/*/files`? How many
