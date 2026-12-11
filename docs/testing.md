@@ -101,6 +101,8 @@ steps for viewers: properties, readings, hit areas. Without it they do not exist
 - `<list> should have N items` counts the rows a virtual list has rendered. For all of them, use
   `should have N items in total`.
 - Custom steps or element names go in `bdd/bindings/*.ts` (example: `public/packages/Curves/bdd/bindings/curves.ts`).
+- A viewer's root is named `viewer-<its name, spaces as dashes>` (`viewer-Scatter-plot`, `viewer-HELM-Profile`). A
+  selector copied from another plugin's bindings finds nothing for a name with a space, and the step reads nothing.
 - Keep out of features: server-side Python, R or containers, outside services, and anything with no UI. Those are
   package tests. A feature removes what it adds on the server.
 - Read `node_modules/@datagrok-libraries/bdd/README.md`. Its "not on npm yet" and `grok-bdd link` advice is

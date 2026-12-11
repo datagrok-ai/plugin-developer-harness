@@ -220,7 +220,11 @@ Report them to the Datagrok team. Work around them in your plugin, and say where
 - Converting separator notation with bracketed monomers (`M-K-[meA]`) to HELM doubles the brackets
   (`[[meA]]`). Strip the extra pair before using the HELM.
 - `*` in FASTA or separator columns is not treated as a gap (`-` is), so such rows fail to convert.
-- `getRegion` drops every HELM connection, even when both ends stay in the region.
+- `getRegion` drops every HELM connection, even when both ends stay in the region. It also turns an RNA into a
+  PEPTIDE chain of separate sugars, bases and phosphates, and merges several chains into one: use it on single
+  peptide chains only.
+- The npm typings of `@datagrok-libraries/bio` can lag Bio on the stand (`ISeqGraphInfo` has `chainIds` and
+  `errors` on the stand, not in the typings). Check a member on the stand before relying on it.
 - Adding or updating columns next to a sequence column leaves 7-8 page listeners from Bio's alignment header each
   time. Count this against your leak check's baseline; it is not yours.
 

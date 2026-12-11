@@ -116,7 +116,10 @@ const head = sh.getRegion(0, 4, 'first 5');                // positions 1-5 of e
 
 For one value, make a one-row column (`DG.Column.fromStrings('helm', [helm])`, `semType` and `meta.units` set) and
 use its handler. `getRegion` returns linear HELM such as `PEPTIDE1{[meA].G.L.F.D}$$$$` (connections dropped, no
-`V2.0` suffix). Sample: `helm-split-join.js`.
+`V2.0` suffix). It is right for one peptide chain only (Bio 3.1, checked on a stand): an RNA comes back as a
+PEPTIDE chain of its parts (`RNA1{r(A)p.r(C)p...}` → `PEPTIDE1{r.A.p.r.C.p...}`), and two chains are merged into one
+peptide. Check the polymer type and the chain count before using it, and say what you do for the others. Sample:
+`helm-split-join.js`.
 
 ## Mass versus monomers removed
 

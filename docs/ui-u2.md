@@ -92,7 +92,10 @@ points at (hover, click), draw it with a one-row `DG.Grid`, and check on the sta
     `DG.GridCellRenderer.register(await grok.functions.call('Chem:chemCellRenderer'))`. For HELM it is
     `Helm:helmCellRenderer`, for curves `Curves:_FitChartCellRenderer`; `scripts/probes/renderers.js` lists them all.
   - Sample: `public/packages/ApiSamples/scripts/domains/chem/molecule-grid-cell-widget.js`.
-  - Release the grid (`grid.detach()`) and the widgets with their owner.
+  - If a cell still falls back to `string`, set the column's renderer by name (`col.meta.cellRenderer`, the name
+    `scripts/probes/renderers.js` lists for it).
+  - Release the grid and the widgets with their owner: `grok_Widget_Kill(grid.root)`. `grid.detach()` alone leaves
+    the grid and its two scroll bars in `DG.Widget.getAll()`.
 - Check `widget.gridCell.renderer?.name` once: a cell whose renderer was not found falls back to `string`.
 
 Draw only what is visible: a `VirtualGrid` or `VirtualList` cell renders when it is shown. Cache what is
@@ -116,7 +119,9 @@ self.own(() => (globalThis as any).grok_Widget_Kill?.(widget.root));   // in the
 - close viewers made in code with `viewer.close()`;
 - end every subscription through its owner;
 - for a cell that a virtual list recycles, release its widget when the cell's item changes, not only when the list
-  goes.
+  goes;
+- after an `await`, build only inside the task's `t.build(...)` (u2 `AGENTS.md`, idea 3). In strict mode, a u2 call
+  made outside it (a `Tooltip.bind` on a card) throws, and the card silently stops drawing.
 
 The leak check in [testing.md](testing.md) counts `DG.Widget.getAll()` and ResizeObservers: run it with items
 scrolling in and out.
