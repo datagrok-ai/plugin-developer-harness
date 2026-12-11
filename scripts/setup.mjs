@@ -114,7 +114,7 @@ function repoState(name, dir) {
   } catch {}
   const follows = branchOf(name);
   return {ok: true, path: dir, linked, branch, dirty, head,
-    ...(follows !== 'master' ? {note: `follows ${follows}, not master (HARNESS_${name.toUpperCase()}_BRANCH): tell the developer`} : {})};
+    ...(follows !== 'master' ? {note: `follows ${follows}, not master (HARNESS_${name.toUpperCase()}_BRANCH): tell the developer; paths the docs cite may exist only there (check-refs.mjs --master lists them)`} : {})};
 }
 
 function pull(name, dir) {

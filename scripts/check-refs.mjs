@@ -6,7 +6,8 @@
 //
 //   node scripts/check-refs.mjs [--quiet] [--master]
 //
-// --master also flags paths that exist in the clone but not on its origin/master (a branch the clone follows).
+// Paths that exist in the clone but not on its origin/master (a branch the clone follows) are listed when a clone
+// is on another branch; --master makes them errors.
 
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -16,7 +17,17 @@ import {fileURLToPath} from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = new Set(['node_modules', 'public', 'help', 'workspace', 'local', '.git']);
 const quiet = process.argv.includes('--quiet');
-const onMaster = process.argv.includes('--master');
+const strict = process.argv.includes('--master');
+const branchOf = (repo) => {
+  try {
+    return execFileSync('git', ['-C', path.join(root, repo), 'rev-parse', '--abbrev-ref', 'HEAD'], {encoding: 'utf8'}).trim();
+  } catch {
+    return 'master';
+  }
+};
+const offBranch = ['public', 'help'].filter((r) => fs.existsSync(path.join(root, r)) && branchOf(r) !== 'master');
+// a clone on another branch: list what master lacks too, as a note (an error with --master)
+const onMaster = strict || offBranch.length > 0;
 const offMaster = [];
 
 function* files(dir) {
@@ -87,8 +98,10 @@ if (!quiet || broken.length)
 for (const b of broken)
   console.log('  ' + b);
 if (onMaster) {
-  console.log(`${offMaster.length} exist only off origin/master`);
+  if (offBranch.length && !strict)
+    console.log(`note: ${offBranch.map((r) => `${r} is on ${branchOf(r)}`).join(', ')}, not master`);
+  console.log(`${offMaster.length} exist only off origin/master${strict ? '' : ' (an error with --master)'}`);
   for (const b of offMaster)
     console.log('  ' + b);
 }
-process.exit(broken.length || offMaster.length ? 1 : 0);
+process.exit(broken.length || (strict && offMaster.length) ? 1 : 0);

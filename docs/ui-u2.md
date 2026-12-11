@@ -73,7 +73,8 @@ Canvas drawing is not u2's job, and not yours. A value is drawn by the renderer 
 the renderer's mouse handling in it. Helm's monomer hover does not reach Bio's link through a widget (found by a trial
 on the stand), and Curves' own viewers add their mouse handling to the widget's canvas themselves. For a value the user
 points at (hover, click), draw it with a one-row `DG.Grid`, and check on the stand that the interaction works
-([domains/bio.md](domains/bio.md), "Monomers and atoms, linked"):
+([domains/bio.md](domains/bio.md), "Monomers and atoms, linked"; sample:
+`public/packages/ApiSamples/scripts/domains/bio/monomer-hover-outside-grid.js`):
 
 - **The value is in the table:** `DG.GridCellWidget.fromGridCell(grid.cell(column, row), {width, height})`. Take
   the cell from a grid that shows the column (the table view's grid), so renderers that keep state on the column

@@ -85,7 +85,9 @@ documents and skills are relative to `public/`. Plugins live in `workspace/`, or
    Ask in the last message of your turn, then stop; questions in the middle of a long turn get lost. Without a
    question tool, write them as a numbered list.
 9. **public/ and help/ are read-only references.** Do not edit, commit or build in them. If you find a bug
-   there, tell the developer and work around it in the plugin, saying where.
+   there, tell the developer and work around it in the plugin, saying where. The harness's own files (`docs/`,
+   `scripts/`, `.claude/`, this file) change only when the developer asks: write what misled you or was missing
+   under **Harness feedback** in the plugin's `NOTES.md`, and list it in the final report.
 10. **Secrets stay out.** Keys live in `~/.grok/config.yaml` and the stand's credentials store, never in code,
     commits, logs or test files.
 

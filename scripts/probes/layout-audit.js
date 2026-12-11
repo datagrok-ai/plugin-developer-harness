@@ -24,7 +24,7 @@ const describe = (el) => {
 const all = [root, ...root.querySelectorAll('*')].filter(visible);
 const rootBox = root.getBoundingClientRect();
 const found = {cutOffText: [], ellipsized: [], clippedByContainer: [], outsideRoot: [], overlappingSiblings: [], tooSmallToClick: [],
-  brokenImages: [], emptyIcons: [], hardCodedColors: []};
+  brokenImages: [], emptyIcons: [], hardCodedColors: [], drawingAtEdge: []};
 // the box an element can be seen in: the viewport, cut by every ancestor (above the root too) that does not show its
 // overflow. Sideways, a scroller counts too: text the user must scroll a panel sideways to read is cut off for them
 // (a context panel scrolls); up and down, only hidden or clip do.
@@ -105,6 +105,62 @@ for (const el of all) {
         found.overlappingSiblings.push({a: describe(kids[i]), b: describe(kids[j]), overlap: [Math.round(w), Math.round(h)]});
     }
 }
+// drawings: the margin around what each canvas drew, and ink touching an edge, which is often a drawing cut off by
+// a box smaller than the renderer assumed (a molecule, a ring, a second chain, an axis). A line along the whole edge
+// is a border or grid line and is not counted. The layout checks above cannot see inside a canvas.
+const canvases = [];
+for (const c of all.filter((el) => el.tagName === 'CANVAS').slice(0, 60)) {
+  const w = c.width, h = c.height;
+  if (w < 4 || h < 4 || w * h > 8e6)
+    continue;
+  let px;
+  try {
+    const copy = document.createElement('canvas');
+    copy.width = w; copy.height = h;
+    const g = copy.getContext('2d', {willReadFrequently: true});
+    g.drawImage(c, 0, 0);
+    px = g.getImageData(0, 0, w, h).data;
+  } catch (e) {
+    continue; // a canvas with pictures from another origin cannot be read
+  }
+  const at = (x, y) => (y * w + x) * 4;
+  // the background: the commonest colour along the edges
+  const counts = new Map();
+  const edge = [];
+  for (let x = 0; x < w; x++) edge.push(at(x, 0), at(x, h - 1));
+  for (let y = 0; y < h; y++) edge.push(at(0, y), at(w - 1, y));
+  for (const i of edge) {
+    const k = (px[i] << 24 | px[i + 1] << 16 | px[i + 2] << 8 | px[i + 3]) >>> 0;
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  const bg = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const bgc = [bg >>> 24, bg >>> 16 & 255, bg >>> 8 & 255, bg & 255];
+  const ink = (x, y) => {
+    const i = at(x, y);
+    return Math.abs(px[i] - bgc[0]) + Math.abs(px[i + 1] - bgc[1]) + Math.abs(px[i + 2] - bgc[2]) +
+      Math.abs(px[i + 3] - bgc[3]) > 60;
+  };
+  let left = w, right = -1, top = h, bottom = -1;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (ink(x, y)) {
+        if (x < left) left = x; if (x > right) right = x;
+        if (y < top) top = y; if (y > bottom) bottom = y;
+      }
+  if (right < 0)
+    continue; // nothing drawn
+  const share = (n, f) => { let k = 0; for (let i = 0; i < n; i++) k += f(i) ? 1 : 0; return k / n; };
+  const edges = {top: share(w, (x) => ink(x, 0)), bottom: share(w, (x) => ink(x, h - 1)),
+    left: share(h, (y) => ink(0, y)), right: share(h, (y) => ink(w - 1, y))};
+  const touches = Object.entries(edges).filter(([, f]) => f > 0.005 && f < 0.9).map(([k]) => k);
+  const r = c.getBoundingClientRect();
+  const sx = r.width / w, sy = r.height / h; // device pixels to CSS pixels
+  const entry = {...describe(c), inkMargins: {top: Math.round(top * sy), right: Math.round((w - 1 - right) * sx),
+    bottom: Math.round((h - 1 - bottom) * sy), left: Math.round(left * sx)}, touches: touches.length ? touches : undefined};
+  canvases.push(entry);
+  if (touches.length)
+    found.drawingAtEdge.push({...entry, note: `ink reaches the ${touches.join(' and ')} edge: look at the screenshot for a cut drawing`});
+}
 const fonts = [...new Set(all.map((el) => getComputedStyle(el).fontFamily.split(',')[0].trim()))];
 const platformFont = getComputedStyle(document.body).fontFamily.split(',')[0].trim();
 // a root with almost nothing visible in it, and no canvas, is a blank area to the user
@@ -115,5 +171,6 @@ return {
   looksEmpty: all.length < 5 && !drawn && textLength < 5 ?
     'the root shows almost nothing: is the content built, attached and sized?' : undefined,
   fonts: {used: fonts, platform: platformFont},
+  canvases: canvases.slice(0, max),
   findings: Object.fromEntries(Object.entries(found).map(([k, v]) => [k, {count: v.length, first: v.slice(0, max)}])),
 };

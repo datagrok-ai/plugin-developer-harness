@@ -208,6 +208,8 @@ reuses it instead of computing highlights itself:
   - set `.sequence-src-highlight-monomers` to `false` on the molecule column for a plain molecule at rest.
   - `buildMonomerHoverLink` (the library) links columns you supply, but importing it bundles the GPL HELM engine
     (`@datagrok-libraries/hwe`): call `Bio:toAtomicLevelColumn` instead.
+  - sample: `public/packages/ApiSamples/scripts/domains/bio/monomer-hover-outside-grid.js` (a one-row table and grid,
+    the hidden molecule drawn by a widget, the redraw, and the release).
   Confirm on the stand with a real mouse (`stand-eval --hover`, or a BDD step that moves `page.mouse`), plus
   screenshots. (Found and measured by the HELM highlighting trial, 2026-12.)
 

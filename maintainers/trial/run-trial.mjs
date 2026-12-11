@@ -274,6 +274,11 @@ for (let fix = 0; fix < Number(opts['fix-rounds']) && !/VERDICT: ACCEPT/.test(ve
   await conversation(`A reviewer looked at the work. Fix what it found, test again, and report:\n\n${reviewText}`, 10);
   verdict = await review(`review-${fix + 2}`);
 }
+// rule 9: the agent changes the harness only when asked. List what it changed, for the maintainers to read.
+const harnessEdits = execFileSync('git', ['-C', harnessDir, 'status', '--porcelain', '--untracked-files=all'],
+  {encoding: 'utf8'}).split('\n').filter((l) => l.trim() && !/ maintainers\/trial\//.test(l));
+if (harnessEdits.length)
+  log('trial', `the harness agent changed harness files (rule 9 allows it only when asked):\n${harnessEdits.join('\n')}`);
 log('trial', `done; total cost $${cost.toFixed(2)}`);
 console.log(JSON.stringify({out, finished, verdict: verdict.split('\n').filter((l) => /VERDICT/.test(l)).pop() ?? null,
   cost: Number(cost.toFixed(2))}, null, 2));

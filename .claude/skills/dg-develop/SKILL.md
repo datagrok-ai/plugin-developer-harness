@@ -107,7 +107,8 @@ Tell the developer:
 - the tests run on `<alias>`, with their results;
 - the screenshot paths;
 - the leak and speed numbers;
-- what is left or limited.
+- what is left or limited;
+- the **Harness feedback** from `NOTES.md`: what in the harness misled you or was missing.
 
 Releasing is their decision:
 - bump `version` in `package.json` and add a `CHANGELOG.md` entry;

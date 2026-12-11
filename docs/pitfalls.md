@@ -97,7 +97,9 @@ Some of public's own guidance predates current practice:
   exists only on https pages and localhost; use a counter.
 - **A small `DG.Grid` used as a drawing** (one row, no chrome): a column added to its table after the grid exists
   widens the scroll range even when hidden (`syncNewColumns: false`); the grid gives a column the renderer's default
-  width on its first paint (set the width again in `onBeforeDrawContent`); a column is whole pixels, so one 0.5 px
+  width on its first paint, and keeps its row height when its box shrinks (set both the column width and
+  `props.rowHeight` again in `onBeforeDrawContent`, and check that the drawing's ink fits the box at the smallest
+  height the layout allows: a ring or a second chain is cut otherwise); a column is whole pixels, so one 0.5 px
   wider than the grid scrolls, and the scrollbar coming and going loops the page's ResizeObservers; it paints white
   where its `backColor` is transparent (paint the background it sits on); and a grid out of the page whose cell a
   `GridCellWidget` draws also loops the ResizeObservers (keep it in the page, out of sight).

@@ -14,7 +14,10 @@ renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
 - **The edge states the spec lists:** empty, no current row, an invalid value, one item, many items. Include the
   case where the items do not fit and must scroll.
 - **Sizes:** the viewer docked narrow (about 300 px) and wide, and **short**: docked beside or under a built-in viewer
-  at half the view's height. Content must fit the height it gets (scale, scroll inside, or hide parts by a property).
+  at half the view's height. Also the smallest size the viewer's own settings produce (a "fit height" or "cards per
+  row" property, a band that shrinks when another viewer is docked): that is where drawings get clipped. Show the
+  tallest and widest values in these states (rings, multi-chain sequences, large molecules), not only short ones.
+  Content must fit the height it gets (scale, scroll inside, or hide parts by a property).
   A fixed height that clips the bottom (an axis, a button) is a defect. Make a viewer narrow with
   `grok.shell.tv.dockManager.dock(viewer, 'right', null, '', 0.2)`, or by setting `viewer.root.style.width`
   in a probe.
@@ -72,7 +75,12 @@ It reports:
 - broken images;
 - icons that drew nothing;
 - inline hard-coded colors;
-- the fonts used, against the platform's.
+- the fonts used, against the platform's;
+- for each canvas, the margin around what it drew (`canvases[].inkMargins`), and a drawing whose ink reaches an edge
+  (`drawingAtEdge`): often a molecule, ring or axis cut off by a box smaller than the renderer assumed, which no
+  other check can see. A canvas that scrolls (a grid, a plot's data area) reaches its edges by design; judge the
+  drawings sized to a box: cards, cells, widgets. Uneven margins (43 px above, 7 below) show a drawing pushed to
+  one side.
 
 Fix each finding or say why it is right. The audit also measures the platform's and u2's own chrome inside your
 root (a dialog's small close icon, for example): judge only the elements your plugin made. An empty report is not

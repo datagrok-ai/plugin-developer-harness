@@ -24,9 +24,11 @@ traps of each step. Do them all, in order.
    restored. A scenario that fails is fixed in the plugin, or in the feature if the feature was wrong. Never delete it to get
    green. A step the vocabulary lacks goes in `bdd/bindings/`.
 4. **How it looks** ([docs/visual-check.md](../../../docs/visual-check.md)): screenshots of every state (main,
-   empty, invalid, many items) at a narrow and a wide size, taken once the UI reports it has drawn. Read each png.
-   Run `scripts/probes/layout-audit.js` on the UI's root, and fix what it and your eyes find: cut-off text,
-   overlaps, misaligned captions, odd icons, hard-coded colors, blurry drawings.
+   empty, invalid, many items) at a narrow, a wide and a short size, and at the smallest size the viewer's own
+   settings produce, with the tallest values (rings, multi-chain, large molecules). Take them once the UI reports
+   it has drawn, and read each png. Run `scripts/probes/layout-audit.js` on the UI's root, and fix what it and
+   your eyes find: cut-off text, drawings cut at a canvas edge, overlaps, misaligned captions, odd icons,
+   hard-coded colors, blurry drawings.
 5. **Leaks:**
    ```bash
    node scripts/stand-eval.mjs <alias> scripts/probes/leak-check.js --arg '{"viewer": "<name>", "table": "<file>"}'
