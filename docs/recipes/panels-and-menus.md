@@ -36,6 +36,12 @@ object.
     column type (`{type: 'numerical'}`, `categorical`, ...; `help/datagrok/concepts/functions/func-params-annotation.md`
     lists them). Give each parameter a caption and a description.
   - Build a dialog of your own only for what the platform's dialog cannot express, and say why in the notes.
+  - **Defaults apply in the dialog only.** A script or another plugin calling the function with only the required
+    inputs gets null for the rest, not the declared default. Treat a missing input as its default in the function,
+    and test a call with only the required inputs.
+  - A filter by `semType` or column `type` costs nothing. A check of your own (a validator that looks at the values)
+    needs the plugin loaded when the dialog opens, which may mean loading it at startup for every user. Prefer the
+    declared filters, and record the cost if you need more.
 - Chemistry and biology go under the existing `Chem | ...` and `Bio | ...` menus.
 
 ## Context menu

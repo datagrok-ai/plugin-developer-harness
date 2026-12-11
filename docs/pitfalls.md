@@ -83,6 +83,8 @@ Some of public's own guidance predates current practice:
   `grok.shell.setCurrentObject(x, false, true)`.
 - **A shared computation owned by its first caller dies with it.** If cards share a cached promise, the cache and
   the work belong to the viewer's scope. A card's own `task` only awaits it.
+- **A function's parameter defaults apply only in its dialog:** a call that omits an input passes null. Handle the
+  missing value in the function.
 - **Detection by sampling:** the platform's detector helper (`DG.Detector.sampleCategories`) counts empty values in
   its ratio, so a mostly empty column with one match can pass. Check the non-empty values yourself when that
   matters.
