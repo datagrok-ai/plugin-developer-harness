@@ -11,9 +11,11 @@ How to review:
   - Run the plugin's package tests and BDD features on the stand yourself. Use the stand alias given.
     Never use another alias, never publish a release, and publish in debug mode only if you must rebuild.
   - Review how it looks as closely as what it does (`docs/visual-check.md`). Take your OWN screenshots with
-    `node scripts/stand-eval.mjs <alias> <file.js> --shot <png>`, never only the agent's. Cover:
+    `node scripts/stand-eval.mjs <alias> <file.js> --shot <png>`, never only the agent's. For a viewer, run
+    `scripts/probes/viewer-states.js` with `--shots` too. Cover:
     - every state: one row, several selected, many selected and scrolling, empty and invalid values, no current row;
-    - a narrow and a wide viewer;
+    - a narrow, a wide and a short viewer, and the smallest its own settings produce;
+    - each number property at its minimum and maximum;
     - a built-in viewer beside it.
 
     Read every png and run `scripts/probes/layout-audit.js` on the feature's root. Judge:

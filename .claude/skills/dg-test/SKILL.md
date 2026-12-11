@@ -25,8 +25,9 @@ traps of each step. Do them all, in order.
    green. A step the vocabulary lacks goes in `bdd/bindings/`.
 4. **How it looks** ([docs/visual-check.md](../../../docs/visual-check.md)): screenshots of every state (main,
    empty, invalid, many items) at a narrow, a wide and a short size, and at the smallest size the viewer's own
-   settings produce, with the tallest values (rings, multi-chain, large molecules). Take them once the UI reports
-   it has drawn, and read each png. Run `scripts/probes/layout-audit.js` on the UI's root, and fix what it and
+   settings produce, with the tallest values (rings, multi-chain, large molecules). For a viewer, run
+   `scripts/probes/viewer-states.js` with `--shots` first: it takes the sizes, data states and property extremes.
+   Take the rest once the UI reports it has drawn, and read each png. Run `scripts/probes/layout-audit.js` on the UI's root, and fix what it and
    your eyes find: cut-off text, drawings cut at a canvas edge, overlaps, misaligned captions, odd icons,
    hard-coded colors, blurry drawings.
 5. **Leaks:**

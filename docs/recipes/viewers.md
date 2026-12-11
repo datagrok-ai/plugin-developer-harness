@@ -54,8 +54,9 @@ current), as with every built-in viewer. Do this whether or not the request ment
 
 - **Every column the viewer reads is a column property**, filtered to the columns that fit
   (`this.column('helm', {semType: DG.SEMTYPE.MACROMOLECULE})`, or a `columnTypeFilter`). Its default is the best
-  match in the table: the first column of the right semantic type and units, picked in `onTableAttached` when the
-  property is empty. Never hard-code a column name. If nothing matches, show a short message that names what the
+  match in the table, picked in `onTableAttached` when the property is empty: the table's current column if it
+  fits, else the closest fit (for a HELM viewer, a column already in HELM before FASTA or separator; the column
+  most of whose values the viewer can read), and table order only among equals. Never hard-code a column name. If nothing matches, show a short message that names what the
   viewer needs.
 - **Every non-obvious choice is a property with a sensible default:** sizes (card width and height), what to show
   (toggles for each part of a card), counts and limits, modes, color coding, units and thresholds. Ask yourself:
@@ -76,9 +77,13 @@ current), as with every built-in viewer. Do this whether or not the request ment
 - **They are saved with the layout and the project.** Properties are, automatically. Do not keep a choice in a
   field that is not a property.
 - **Group and describe them:** `category` for groups, a `description` that says what the property does, `min` and
-  `max` for numbers, `choices` for modes. Names of column properties end in `ColumnName`, and the property grid
+  `max` for numbers, `choices` for modes. Every size, count and limit gets a `min` and `max` that keep the viewer
+  usable: a card height of 1 or a width of 5 000 is a defect the user can reach from the property panel. (Data
+  ranges, such as an axis minimum, need none.) Names of column properties end in `ColumnName`, and the property grid
   labels a property by its name, so name it as the user should read it.
-- **Test them:** a package test changes each property and checks the effect. A BDD scenario changes the column
+- **Test them:** a package test changes each property and checks the effect. `scripts/probes/viewer-states.js`
+  sets each number to its minimum and maximum and flips each toggle, with a screenshot of each
+  ([../visual-check.md](../visual-check.md)). A BDD scenario changes the column
   through the property panel (the `viewers` tier has steps for properties by caption).
 
 ## Following the table

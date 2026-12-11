@@ -24,7 +24,7 @@ const describe = (el) => {
 const all = [root, ...root.querySelectorAll('*')].filter(visible);
 const rootBox = root.getBoundingClientRect();
 const found = {cutOffText: [], ellipsized: [], clippedByContainer: [], outsideRoot: [], overlappingSiblings: [], tooSmallToClick: [],
-  brokenImages: [], emptyIcons: [], hardCodedColors: [], drawingAtEdge: []};
+  brokenImages: [], emptyIcons: [], hardCodedColors: [], drawingAtEdge: [], squeezedDrawing: []};
 // the box an element can be seen in: the viewport, cut by every ancestor (above the root too) that does not show its
 // overflow. Sideways, a scroller counts too: text the user must scroll a panel sideways to read is cut off for them
 // (a context panel scrolls); up and down, only hidden or clip do.
@@ -51,8 +51,9 @@ for (const el of all) {
   const r = el.getBoundingClientRect();
   // text clipped by its own box without a tooltip to read it
   const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-  if (hasText && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) &&
-      ['hidden', 'clip'].includes(s.overflowX)) {
+  const cutX = el.scrollWidth > el.clientWidth + 1 && ['hidden', 'clip'].includes(s.overflowX);
+  const cutY = el.scrollHeight > el.clientHeight + 2 && ['hidden', 'clip'].includes(s.overflowY);
+  if (hasText && (cutX || cutY)) {
     // an ellipsis is truncation on purpose: it needs a way to read the whole text (a title or a u2 tooltip)
     if (s.textOverflow === 'ellipsis')
       found.ellipsized.push({...describe(el), note: 'ends in an ellipsis: check that hovering shows the whole text'});
@@ -73,6 +74,9 @@ for (const el of all) {
       else
         found.clippedByContainer.push({...describe(el), hiddenPx: Math.round(r.right - vb.right)});
     }
+    if (r.bottom > vb.bottom + 1 && r.top < vb.bottom)
+      found.clippedByContainer.push({...describe(el), hiddenPxBelow: Math.round(r.bottom - vb.bottom),
+        note: 'the lines run out of the bottom of a box that hides its overflow: they are cut through'});
   }
   // sticking out of the UI's root (and not inside a scroller that clips it)
   if (el !== root && (r.right > rootBox.right + 1 || r.bottom > rootBox.bottom + 1 || r.left < rootBox.left - 1) &&
@@ -158,6 +162,11 @@ for (const c of all.filter((el) => el.tagName === 'CANVAS').slice(0, 60)) {
   const entry = {...describe(c), inkMargins: {top: Math.round(top * sy), right: Math.round((w - 1 - right) * sx),
     bottom: Math.round((h - 1 - bottom) * sy), left: Math.round(left * sx)}, touches: touches.length ? touches : undefined};
   canvases.push(entry);
+  // a drawing in a box of the wrong shape: a chart 91 px wide and 548 tall, or too small to read
+  if (!c.closest('[class*="scroll"], [class*="range-selector"], [class*="slider"]') &&
+      ((r.height > 4 * r.width && r.width < 120) || r.width < 40 || r.height < 24))
+    found.squeezedDrawing.push({...entry, note: `${Math.round(r.width)}×${Math.round(r.height)} px: ` +
+      'too small or too thin to read; give it a minimum size, hide it, or lay the parts out differently'});
   if (touches.length)
     found.drawingAtEdge.push({...entry, note: `ink reaches the ${touches.join(' and ')} edge: look at the screenshot for a cut drawing`});
 }

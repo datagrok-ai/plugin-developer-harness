@@ -14,6 +14,11 @@
 // result reports its text. --after "<expression>" is evaluated in the page after the hovers (read a counter
 // the code set up, for example) and printed as `after`.
 //
+// --shots <dir> lets the code take screenshots as it goes: `await shot('name')` saves <dir>/name.png of the page,
+// `await shot('name', '<css selector>')` of the first matching element. The code can also call
+// `await audit('<css selector>')`, which runs scripts/probes/layout-audit.js on that element and returns its report.
+// scripts/probes/viewer-states.js uses both to take a viewer through every size and property extreme.
+//
 // Login goes through `grok s token --host <alias>`, so it works for any stand the grok CLI can reach.
 // Console errors from the page go to stderr. --shot saves a screenshot after the code ran.
 
@@ -21,6 +26,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import yaml from 'js-yaml';
 import {chromium} from 'playwright';
 
@@ -79,6 +85,18 @@ try {
       console.error('console.error:', m.text().slice(0, 500));
   });
   page.on('pageerror', (e) => console.error('pageerror:', String(e).slice(0, 500)));
+  // shot(name, selector?) for the code, when --shots names a folder
+  if (opts.shots) {
+    fs.mkdirSync(opts.shots, {recursive: true});
+    await page.exposeFunction('__harnessShot', async (name, selector) => {
+      const target = path.join(opts.shots, `${String(name).replace(/[^\w.-]+/g, '-')}.png`);
+      if (selector)
+        await page.locator(selector).first().screenshot({path: target});
+      else
+        await page.screenshot({path: target});
+      return target;
+    });
+  }
   await page.goto(`${webRoot}/oauth/`, {waitUntil: 'domcontentloaded'});
   await page.evaluate((t) => window.localStorage.setItem('auth', t), token);
   await page.goto(webRoot, {waitUntil: 'domcontentloaded'});
@@ -86,9 +104,14 @@ try {
     null, {timeout: 180000});
   // the shell finishes its first layout and package init a moment after grok appears
   await page.waitForTimeout(2000);
+  const auditBody = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'probes', 'layout-audit.js'),
+    'utf8');
   const result = await page.evaluate(`(async () => {
     const grok = window.grok, ui = window.ui, DG = window.DG;
     const arg = ${JSON.stringify(opts.arg ?? null)};
+    const shot = (name, selector) => window.__harnessShot ? window.__harnessShot(name, selector ?? null) :
+      Promise.resolve(null);
+    const audit = (selector, max) => (async (arg) => { ${auditBody} })(JSON.stringify({selector, max: max ?? 10}));
     ${body}
   })()`);
   let tooltip;

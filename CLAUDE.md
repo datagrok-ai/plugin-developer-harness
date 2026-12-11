@@ -129,8 +129,8 @@ add-info-panel and add-package-tests.
 |---|---|
 | `node scripts/setup.mjs status \| link \| clone \| pull \| set \| skills` | the clones, the stand, the tools |
 | `node scripts/stand.mjs list \| check <alias>` | the stands grok knows, and whether one works, with its plugin versions |
-| `node scripts/stand-eval.mjs <alias> <file.js> [--arg x] [--shot out.png]` | run JS in a logged-in page on the stand and print the result |
-| `scripts/probes/functions.js`, `renderers.js`, `semtypes.js`, `leak-check.js`, `layout-audit.js`, `package-tests.js` | probes for stand-eval: what functions and renderers exist, how a table's columns are typed, a viewer's leaks, what is cut off or misaligned, a plugin's tests run in the page |
+| `node scripts/stand-eval.mjs <alias> <file.js> [--arg x] [--shot out.png] [--shots dir]` | run JS in a logged-in page on the stand and print the result; the code can call `shot(name)` and `audit(selector)` |
+| `scripts/probes/functions.js`, `renderers.js`, `semtypes.js`, `leak-check.js`, `layout-audit.js`, `viewer-states.js`, `package-tests.js` | probes for stand-eval: what functions and renderers exist, how a table's columns are typed, a viewer's leaks, what is cut off or misaligned, a viewer in every size and property extreme (screenshots), a plugin's tests run in the page |
 | `node scripts/plugin-test.mjs <alias> <plugin> [grok test flags]` | the plugin's package tests on the stand |
 | `node scripts/plugin-bdd.mjs <alias> <plugin> compile \| run \| list-steps` | the plugin's BDD features on the stand |
 | `node scripts/check-refs.mjs` | check that every `public/` and `help/` path in this harness exists |

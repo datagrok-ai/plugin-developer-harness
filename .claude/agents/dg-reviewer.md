@@ -65,10 +65,12 @@ and `bdd/`).
 
    A hard-coded column name or setting is a "must" finding. Do the same for panels and apps with settings.
 8. **Look** ([docs/visual-check.md](../../docs/visual-check.md)). This weighs as much as behavior. Take your own
-   screenshots on the stand. Do not rely on the author's. Cover:
+   screenshots on the stand. Do not rely on the author's. For a viewer, run `scripts/probes/viewer-states.js` with
+   `--shots` (sizes, data states, every property at its extremes), and read every png. Cover:
    - every state: main, empty, invalid, one item, many items;
-   - a narrow (about 300 px) and a wide size;
-   - a built-in viewer beside the feature.
+   - narrow, wide, short, and the smallest size the viewer's own settings produce, with the tallest values;
+   - a built-in viewer beside the feature;
+   - each number property at its minimum and maximum: a limit that lets the user break the layout is a finding.
 
    Read each png and run `scripts/probes/layout-audit.js` on the feature's root. Report:
    - cut-off or overflowing text;

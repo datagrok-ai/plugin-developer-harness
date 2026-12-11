@@ -6,6 +6,19 @@ built on screenshots, and measure what the eye might miss.
 
 ## Screenshots of every state
 
+**For a viewer, start with the states probe.** It docks the viewer wide, narrow, short and in a corner under a
+scatter plot, with no current row, many rows selected and every row filtered out, then sets each numeric property
+to its minimum and maximum and flips each toggle. Each state gets a screenshot and a layout audit:
+
+```bash
+node scripts/stand-eval.mjs <alias> scripts/probes/viewer-states.js --shots <plugin>/screenshots/states \
+  --arg '{"viewer": "<name>", "table": "<a file on the stand with real data>"}' --timeout 600
+```
+
+Read every png it saves, and fix what looks wrong, as well as what the audit lists. It also lists numeric properties
+without limits. Then add the states the probe cannot know: your edge values (the longest, a ring, an invalid one),
+hover and tooltips, and changes while the viewer is shown.
+
 For each piece of UI, take screenshots on the stand with `scripts/stand-eval.mjs ... --shot <png>`. The script
 renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
 
@@ -76,6 +89,8 @@ It reports:
 - icons that drew nothing;
 - inline hard-coded colors;
 - the fonts used, against the platform's;
+- text whose lines run out of the bottom of a box that hides its overflow (cut through horizontally);
+- drawings too small or too thin to read (`squeezedDrawing`: a chart 91 px wide and 548 tall);
 - for each canvas, the margin around what it drew (`canvases[].inkMargins`), and a drawing whose ink reaches an edge
   (`drawingAtEdge`): often a molecule, ring or axis cut off by a box smaller than the renderer assumed, which no
   other check can see. A canvas that scrolls (a grid, a plot's data area) reaches its edges by design; judge the
