@@ -32,6 +32,10 @@ The developer wants to leave you working, so this is the time to ask, not later.
    already does X with Y. Use it?" instead of "how should X work?". For chemistry and biology, read the
    matching [docs/domains/](../../../docs/domains/README.md) page.
 3. If the work is in an existing plugin, read its README, CLAUDE.md, package.json and `src/package.ts`.
+4. For anything with UI, read [docs/ui-u2.md](../../../docs/ui-u2.md) ("Shapes": what u2 has), and for a viewer
+   [docs/recipes/viewers.md](../../../docs/recipes/viewers.md) ("Options"). A question whose recommendation the
+   harness rules out (a hand-made sideways strip, a column default of "the first one", a cap on items to stay fast)
+   leads the developer to agree to it, and the work is rebuilt after review.
 
 ## What to settle
 
@@ -50,7 +54,8 @@ rows, both typical and worst case? Missing, invalid or mixed values?
 - What triggers it: the current row, the selection, the filter, mouse-over, a button?
 - What exactly shows, in what order and layout?
 - What happens with no current row, an empty value, an invalid value, many selected rows, 10,000
-  selected rows?
+  selected rows? Many items scroll in u2's virtual lists, which draw only what is visible, so no cap is needed to
+  stay fast.
 - What can the user change? For a viewer, propose the properties yourself: the columns it reads (defaulting to the
   best match), and each non-obvious setting with your default. Ask only about choices whose default is unclear.
   They are saved with the layout.
@@ -66,7 +71,10 @@ new one)? What row counts must it handle? It must not leak (this is a rule, not 
 **Reuse.** "I plan to use `<function or renderer>` for `<part>`. It already does `<behavior>`." Confirm, or
 ask which of two existing options fits. When the request needs something the platform or u2 lacks (for example a
 sideways virtual strip; u2's virtual lists scroll down), say so. Recommend the closest existing component, and
-name the cost of the alternative (new code to maintain). Let the developer choose.
+name the cost of the alternative (new code to maintain). Let the developer choose. When the request says "side by
+side" or "a row that scrolls sideways", put it in the question: "u2 has no list that scrolls sideways. I recommend
+its VirtualGrid: cards side by side, as many per line as fit, lines scrolling down. A sideways strip would be a
+scroller of our own to maintain."
 
 **Testing.** The stand comes from dg-setup. Which scenarios must the BDD features cover? Which dataset do
 they use?
