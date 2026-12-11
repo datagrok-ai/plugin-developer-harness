@@ -30,7 +30,9 @@ renders at 2x: a crisp image to read, and blur shows up. Read every png. Cover:
   at half the view's height. Also the smallest size the viewer's own settings produce (a "fit height" or "cards per
   row" property, a band that shrinks when another viewer is docked): that is where drawings get clipped. Show the
   tallest and widest values in these states (rings, multi-chain sequences, large molecules), not only short ones.
-  Content must fit the height it gets (scale, scroll inside, or hide parts by a property).
+  Content must fit the height it gets (scale, scroll inside, or hide parts by a property). Each item must fit the
+  width it gets: shrink it, or hide parts, below the width it was designed for. A card wider than the viewer, seen
+  through a sideways scroll, shows cut drawings; one item must never need scrolling to be seen whole.
   A fixed height that clips the bottom (an axis, a button) is a defect. Make a viewer narrow with
   `grok.shell.tv.dockManager.dock(viewer, 'right', null, '', 0.2)`, or by setting `viewer.root.style.width`
   in a probe.
@@ -91,6 +93,7 @@ It reports:
 - the fonts used, against the platform's;
 - text whose lines run out of the bottom of a box that hides its overflow (cut through horizontally);
 - drawings too small or too thin to read (`squeezedDrawing`: a chart 91 px wide and 548 tall);
+- drawings larger than the box they scroll in (`drawingLargerThanScroller`), which can never be seen whole;
 - for each canvas, the margin around what it drew (`canvases[].inkMargins`), and a drawing whose ink reaches an edge
   (`drawingAtEdge`): often a molecule, ring or axis cut off by a box smaller than the renderer assumed, which no
   other check can see. A canvas that scrolls (a grid, a plot's data area) reaches its edges by design; judge the

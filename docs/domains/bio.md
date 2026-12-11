@@ -167,6 +167,13 @@ const helm = sh.getHelm(row);                          // any notation to HELM
   which notation is not readable on this stand.
 - Never branch on `col.meta.units` to parse values yourself: the handler is the one place that knows every notation
   and its tags (`separator`, `alphabet`).
+- **Aligned columns (MSA)** have gaps (`aligned` tag `SEQ.MSA`, `sh.isMsa()`). A gap is a position whose original
+  is empty, and `getSplitted(row).isGap(i)` is true for it; `getHelm(row)` writes it as `*`, which no monomer library
+  has. Leave gaps out before building a molecule, a mass or anything per monomer, and keep them where the position
+  matters (a per-position view). Checked on Bio 3.1 with the stand's `MSA.csv` sample.
+- Try every kind on the stand: Bio's samples in `System:AppData/Bio/samples/` include `FASTA.csv`,
+  `SEPARATOR_PT.csv`, `HELM.csv`, `BILN.csv` (through its provider), `MSA.csv` and `FASTA_UN_MSA.csv` (aligned),
+  `FASTA_RNA.csv`, `HELM_cyclic.tsv` and `HELM-non-linear.csv`.
 - Whole column: `sh.convert('helm')` gives a new column, not added to the table.
 
 Sample: `public/packages/ApiSamples/scripts/domains/bio/any-notation-to-helm.js`.

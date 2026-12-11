@@ -24,7 +24,8 @@ const describe = (el) => {
 const all = [root, ...root.querySelectorAll('*')].filter(visible);
 const rootBox = root.getBoundingClientRect();
 const found = {cutOffText: [], ellipsized: [], clippedByContainer: [], outsideRoot: [], overlappingSiblings: [], tooSmallToClick: [],
-  brokenImages: [], emptyIcons: [], hardCodedColors: [], drawingAtEdge: [], squeezedDrawing: []};
+  brokenImages: [], emptyIcons: [], hardCodedColors: [], drawingAtEdge: [], squeezedDrawing: [],
+  drawingLargerThanScroller: []};
 // the box an element can be seen in: the viewport, cut by every ancestor (above the root too) that does not show its
 // overflow. Sideways, a scroller counts too: text the user must scroll a panel sideways to read is cut off for them
 // (a context panel scrolls); up and down, only hidden or clip do.
@@ -167,6 +168,17 @@ for (const c of all.filter((el) => el.tagName === 'CANVAS').slice(0, 60)) {
       ((r.height > 4 * r.width && r.width < 120) || r.width < 40 || r.height < 24))
     found.squeezedDrawing.push({...entry, note: `${Math.round(r.width)}×${Math.round(r.height)} px: ` +
       'too small or too thin to read; give it a minimum size, hide it, or lay the parts out differently'});
+  // a drawing bigger than the scroller showing it: the user can never see it whole (a card wider than a narrow viewer)
+  for (let a = c.parentElement; a && a !== document.body; a = a.parentElement) {
+    const st = getComputedStyle(a);
+    const sx = ['auto', 'scroll'].includes(st.overflowX), sy = ['auto', 'scroll'].includes(st.overflowY);
+    if (!sx && !sy)
+      continue;
+    if ((sx && r.width > a.clientWidth + 2) || (sy && r.height > a.clientHeight + 2))
+      found.drawingLargerThanScroller.push({...describe(c), scroller: describe(a).el,
+        visible: [a.clientWidth, a.clientHeight], note: 'larger than the box it scrolls in: it is never seen whole'});
+    break;
+  }
   if (touches.length)
     found.drawingAtEdge.push({...entry, note: `ink reaches the ${touches.join(' and ')} edge: look at the screenshot for a cut drawing`});
 }
