@@ -74,6 +74,8 @@ current), as with every built-in viewer. Do this whether or not the request ment
   the one you need through Bio's sequence handler (`getHelm(i)` gives HELM for any notation;
   [../domains/bio.md](../domains/bio.md)). Show a message only when conversion is impossible.
 - **Properties apply live:** `onPropertyChanged` updates the view without a reload.
+- **A size that a mode overrides** (card height while "fit height" is on) does nothing until the mode is off. Say
+  so in its description, or turn the mode off when the user sets the size.
 - **They are saved with the layout and the project.** Properties are, automatically. Do not keep a choice in a
   field that is not a property.
 - **Group and describe them:** `category` for groups, a `description` that says what the property does, `min` and
@@ -85,6 +87,20 @@ current), as with every built-in viewer. Do this whether or not the request ment
   sets each number to its minimum and maximum and flips each toggle, with a screenshot of each
   ([../visual-check.md](../visual-check.md)). A BDD scenario changes the column
   through the property panel (the `viewers` tier has steps for properties by caption).
+
+## Help
+
+The viewer's help pane (the `?` and F1) shows `viewer.helpUrl`. Without one it says "Help unavailable". Set
+`this.helpUrl` in the constructor to a Markdown page the pane can load: a `/help/...` page of the platform's
+documentation, or the absolute URL of your README's raw Markdown in its repository. A path inside the plugin does
+not load (checked on a stand, 2026-12).
+
+## Below the size an item was designed for
+
+When the viewer is narrower than one card, or shorter than one card, do not cut the card or make the user scroll
+to see one item. Shrink the parts to the space (drawings scale, a curve keeps its axes down to Curves' own size
+limits), and below that hide parts in a set order (the curve's axis titles, then the curve, then the structure),
+with the HELM or the item's name last. Describe the order in the spec, and check it with the states probe.
 
 ## Following the table
 

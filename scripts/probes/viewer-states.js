@@ -9,11 +9,15 @@
 //   setup    JS run once after the table opens, with df and tv in scope
 //   props    {"<property>": value} set on every viewer first
 //   skip     numeric or bool properties to leave alone in the property sweep
+//   with     {"<property>": {"<other>": value}}: set while that property is swept, e.g. a mode that overrides a size
+//            ({"cardHeight": {"fitHeight": false}})
 //   wait     ms to let a state draw before its screenshot (default 1500)
 // States: default, wide, narrow, short (a band under the grid), corner (under a scatter plot), no-current-row,
 // many-selected, all-filtered-out; then each numeric property at its minimum and maximum, and each bool property
 // flipped. The report gives each state's size, png and audit findings, and lists numeric properties without a
-// minimum or maximum: a user can set those to values that make the viewer unusable (cards 1 px tall).
+// minimum or maximum: a user can set those to values that make the viewer unusable (cards 1 px tall), and marks a
+// property change that changed nothing on screen (noEffect: another property overrides it, the data or state does not
+// exercise it, or it is not wired; for your own viewer, each needs a reason).
 const opts = JSON.parse(arg ?? '{}');
 if (!opts.viewer)
   throw new Error('arg.viewer: the viewer\'s name');
@@ -36,6 +40,25 @@ const findings = (report) => Object.fromEntries(Object.entries(report.findings)
 const results = [];
 
 /** Shoots and audits the viewer's root as it is now. */
+// what is on screen, cheaply: the text, each picture's box, and a 24×24 thumbnail of each canvas
+const thumb = document.createElement('canvas');
+thumb.width = thumb.height = 24;
+const tg = thumb.getContext('2d', {willReadFrequently: true});
+const look = (viewer) => JSON.stringify([viewer.root.innerText,
+  ...[...viewer.root.querySelectorAll('canvas, img, svg')].slice(0, 50).map((e) => {
+    const r = e.getBoundingClientRect();
+    let pixels = 0;
+    if (e.tagName === 'CANVAS' && e.width && e.height) {
+      try {
+        tg.clearRect(0, 0, 24, 24);
+        tg.drawImage(e, 0, 0, 24, 24);
+        const d = tg.getImageData(0, 0, 24, 24).data;
+        for (let i = 0; i < d.length; i += 4)
+          pixels = (pixels * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3]) % 1000000007;
+      } catch (_) {}
+    }
+    return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), pixels];
+  })]);
 async function capture(name, viewer) {
   await sleep(wait);
   viewer.root.dataset.harnessState = name;
@@ -85,6 +108,7 @@ if (opts.props)
   viewer.setOptions(opts.props);
 tv.dockManager.dock(viewer, 'right', null, opts.viewer, 0.5);
 await sleep(wait);
+const atRest = look(viewer);
 const numeric = ['int', 'double', 'num', 'bigint'];
 const unbounded = [];
 let swept = 0;
@@ -102,17 +126,26 @@ for (const p of viewer.getProperties()) {
     tries.push(['min', min ?? 0], ['max', max ?? Math.max(10000, Number(before) * 100 || 10000)]);
   } else if (type === 'bool')
     tries.push([before ? 'off' : 'on', !before]);
+  const others = opts.with?.[p.name] ?? {};
+  const othersBefore = Object.fromEntries(Object.keys(others).map((k) => [k, viewer.props.get(k)]));
+  if (Object.keys(others).length) {
+    viewer.setOptions(others);
+    await sleep(wait);
+  }
+  const base = Object.keys(others).length ? look(viewer) : atRest;
   for (const [label, value] of tries) {
     try {
       viewer.setOptions({[p.name]: value});
       await capture(`prop-${p.name}-${label}`, viewer);
       results[results.length - 1].set = value;
+      if (look(viewer) === base)
+        results[results.length - 1].noEffect = true;
     } catch (e) {
       results.push({state: `prop-${p.name}-${label}`, set: value, error: String(e?.message ?? e).slice(0, 200)});
     }
     swept++;
   }
-  viewer.setOptions({[p.name]: before});
+  viewer.setOptions({[p.name]: before, ...othersBefore});
 }
 viewer.close();
 tv.close();

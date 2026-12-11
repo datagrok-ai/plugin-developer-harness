@@ -25,13 +25,16 @@ self.own(() => globalThis.grok_Widget_Kill?.(widget.root));
 ```
 
 Sample: `public/packages/ApiSamples/scripts/domains/helm/helm-grid-cell-widget.js`. For a HELM that is not in a
-table (one you made by shortening a sequence), put it in a column of your own table shown by a grid, or use
-route 2.
+table (one you made by shortening a sequence), put it in a column of your own table, with the source column's
+tags, and take the cell from a grid over that table ([../ui-u2.md](../ui-u2.md), "Drawing inside u2 controls").
 
-The other routes draw correctly too; pick by where the picture goes.
+**For many values at once** (cards, a list), this is still the route: one `GridCellWidget` per card on screen,
+built when the card is shown and released when it goes, over the table view's grid or a grid of your own with one
+row per value. The renderer is shared, its state lives on the column, and the user's column settings apply.
 
-**For many values at once** (cards, a list), use route 2. One renderer is shared by every cell, and pictures can
-be cached per value. The web editor of route 1 is a heavyweight object per instance, with no dispose, so making
+The other routes draw correctly too, but are for special cases. Route 2 draws on a canvas of your own, for a
+picture composed with other drawing; it needs the warm-up described there, and the renderer's mouse handling is
+lost. The web editor of route 1 is a heavyweight object per instance, with no dispose, so making
 one per card costs memory and time as cards scroll in and out. It also scales each HELM to its box, so a long
 chain becomes unreadable and a short one huge. Size the drawing for the chain length (the renderer wraps long
 chains by Helm's `MonomersPerRow` setting).
@@ -123,6 +126,8 @@ peptide. Check the polymer type and the chain count before using it, and say wha
 
 ## Mass versus monomers removed
 
+Leave out gaps first: an aligned (MSA) column has gap positions (`getSplitted(row).isGap(i)`), which `getHelm`
+writes as `*` and no library has ([bio.md](bio.md), "Accept every notation"). Count monomers without them.
 For `k = 0 .. n-1`: `sh.getRegion(0, n - 1 - k, 'r').get(0)` on the one-row column, then the editor's
 `getMolWeight()` per HELM (5 ms for 11 values) or Bio's `getMolFromHelm` plus one `Chem:getProperties` call for
 all of them (about 170 ms for 11). The two agree within 0.01 on linear peptides, and each step loses one residue
