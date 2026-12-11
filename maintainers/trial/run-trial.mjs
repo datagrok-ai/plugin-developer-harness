@@ -54,6 +54,14 @@ for (const required of ['feature', 'stand', 'out'])
     process.exit(2);
   }
 
+// the agents' binary: fail now, not after the sandbox is built, when it cannot be run
+try {
+  execFileSync(opts.claude, ['--version'], {stdio: 'ignore'});
+} catch {
+  console.error(`cannot run "${opts.claude}": put claude on the PATH, or pass --claude <path> (or set CLAUDE_BIN)`);
+  process.exit(2);
+}
+
 const out = path.resolve(opts.out);
 const home = path.join(out, 'home');
 const devDir = path.join(out, 'developer');
